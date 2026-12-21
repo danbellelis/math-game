@@ -317,6 +317,113 @@
     padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: 18px; z-index: 60; transition: transform .35s ease; box-shadow: 0 8px 24px rgba(0,0,0,.25); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
   #toast.on { transform: translate(-50%, 0); visibility: visible; }
 
+
+  /* ---------- times-table journey ---------- */
+  #scr-tt { --tc: var(--green); --tcd: var(--green-d); --tsoft: #dcf7e8; }
+  .tt-title { flex: 1; text-align: center; font-size: 19px; font-weight: 800; }
+  .ani svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .daily { display: flex; align-items: center; gap: 14px; width: 100%; border: none; border-radius: var(--r); padding: 14px 16px; color: #fff; text-align: right;
+    background: linear-gradient(135deg, #ff9f43, #ff6fae); box-shadow: 0 6px 0 #d4567f; margin-bottom: 14px; }
+  .daily:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 #d4567f; }
+  .daily .big { font-size: 42px; line-height: 1; }
+  .daily b { display: block; font-size: 21px; } .daily small { font-size: 15px; opacity: .95; }
+  .daily.done { background: linear-gradient(135deg, #2ecc71, #1dd1a1); box-shadow: 0 6px 0 #1f9d55; }
+  .daily:disabled { filter: grayscale(.8); opacity: .6; }
+  .map-btn { width: 100%; margin-bottom: 16px; }
+  .path { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+  .stop { position: relative; display: flex; align-items: center; gap: 12px; width: 84%; border: none; background: #fff; border-radius: 24px;
+    padding: 10px 14px; box-shadow: 0 5px 0 var(--line); text-align: right; border-right: 7px solid var(--tc) !important; }
+  .stop:nth-child(odd) { align-self: flex-start; } .stop:nth-child(even) { align-self: flex-end; }
+  .stop:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+  .stop .ani { width: 66px; height: 66px; flex: none; }
+  .stop b { display: block; font-size: 19px; } .stop small { display: block; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .stop.locked { background: #f4eee4; box-shadow: none; border-right-color: #ddd2c0 !important; }
+  .stop.locked .ani { filter: grayscale(1); opacity: .45; }
+  .stop.next { box-shadow: 0 0 0 3px var(--tc), 0 5px 0 var(--tcd); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.03); } }
+  .stop .crown { position: absolute; top: -14px; left: 12px; font-size: 28px; }
+  .bonus { display: inline-block; background: var(--yellow); color: var(--ink); border-radius: 999px; padding: 1px 8px; font-size: 12px; vertical-align: middle; }
+  .pips { display: flex; gap: 5px; margin-top: 5px; } .pips i { width: 12px; height: 12px; border-radius: 50%; background: #ece2d2; } .pips i.on { background: var(--green); }
+
+  .st-hero { text-align: center; background: radial-gradient(circle at 50% 60%, #fff 0, #fff 45%, var(--tsoft) 100%); border-radius: 30px;
+    box-shadow: 0 6px 0 var(--line); padding: 14px 16px 16px; margin-bottom: 16px; }
+  .st-hero .ani { width: 140px; height: 140px; margin: 0 auto; animation: bounce 2.2s ease-in-out infinite; }
+  .st-hero h2 { margin: 6px 0 2px; font-size: 25px; }
+  .st-hero p { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: 16px; line-height: 1.5; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .act { position: relative; border: none; border-radius: 20px; padding: 14px 8px; min-height: 108px; color: #fff; font-weight: 800; background: var(--tc);
+    box-shadow: 0 6px 0 var(--tcd); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .act:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--tcd); }
+  .act .ti { font-size: 32px; line-height: 1.1; } .act b { font-size: 18px; } .act small { font-size: 13px; opacity: .95; }
+  .act.done::after { content: '✓'; position: absolute; top: 8px; left: 10px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--green-d);
+    font-size: 17px; display: grid; place-items: center; }
+  .act:disabled { filter: grayscale(1); opacity: .4; cursor: default; }
+  .act.wide { grid-column: span 2; min-height: 76px; flex-direction: row; gap: 10px; }
+  .fchips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .fchip { padding: 6px 9px; border-radius: 12px; font-weight: 800; font-size: 15px; direction: ltr; }
+  .f-new { background: #f4eee4; color: #b3a893; }
+  .f-learn { background: #ffeaa8; color: #8a6300; }
+  .f-fast { background: #bff3d6; color: #157a43; }
+  .f-gold { background: linear-gradient(160deg, #ffe58a, #ffc83d); color: #7a5200; box-shadow: 0 2px 0 #e0a400; }
+  .tt-legend { margin: 12px 0 0; flex-wrap: wrap; }
+
+  .map100 { width: 100%; border-collapse: separate; border-spacing: 3px; direction: ltr; table-layout: fixed; }
+  .map100 th { font-size: 14px; color: var(--muted); font-weight: 800; }
+  .map100 td { text-align: center; border-radius: 9px; height: 34px; font-weight: 800; font-size: 14px; }
+  @media (max-width: 520px) { .map100 { border-spacing: 2px; } .map100 td { font-size: 11px; height: 28px; } }
+
+  .lesson { background: #fff; border-radius: 28px; box-shadow: 0 6px 0 var(--line); padding: 16px; min-height: 420px; display: flex; flex-direction: column; gap: 14px; }
+  .l-top { display: flex; gap: 12px; align-items: flex-start; }
+  .l-top .ani { width: 92px; height: 92px; flex: none; animation: bounce 2.2s ease-in-out infinite; }
+  .bubble { flex: 1; background: var(--tsoft); border-radius: 20px 6px 20px 20px; padding: 12px 15px; font-size: clamp(18px, 4.8vw, 21px); font-weight: 700; line-height: 1.55; animation: in .3s; }
+  .l-vis { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+  .arr { display: inline-grid; gap: 6px; direction: ltr; }
+  .arr span { font-size: clamp(22px, 6vw, 30px); line-height: 1; animation: popin .35s both; }
+  .arr.rot { animation: rot 1.2s 1.6s ease-in-out both; }
+  @keyframes rot { to { transform: rotate(90deg); } }
+  @keyframes popin { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+  .eq { font-size: clamp(26px, 7.5vw, 40px); font-weight: 800; direction: ltr; line-height: 1.3; animation: popin .4s both; }
+  .eq .hl { color: var(--tcd); }
+  .skip, .hops { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; direction: ltr; max-width: 420px; }
+  .skip span, .hops span { min-width: 48px; padding: 8px 10px; border-radius: 14px; background: var(--tc); color: #fff; font-weight: 800; font-size: 22px;
+    box-shadow: 0 4px 0 var(--tcd); animation: popin .35s both; animation-delay: calc(var(--i) * .35s); }
+  .hops { align-items: center; } .hops i { font-style: normal; font-size: 24px; color: var(--muted); font-weight: 800; }
+  .fingers { display: flex; gap: 5px; align-items: flex-end; justify-content: center; direction: ltr; height: 92px; }
+  .fingers i { width: 20px; height: 82px; border-radius: 11px 11px 5px 5px; background: #f1c27d; box-shadow: inset 0 -7px 0 #d9a45f; position: relative; }
+  .fingers i:nth-child(6) { margin-left: 14px; }
+  .fingers i.fold { height: 28px; background: var(--pink); box-shadow: inset 0 -5px 0 var(--pink-d); animation: fold .7s .8s both; }
+  @keyframes fold { from { height: 82px; } to { height: 28px; } }
+  .fingers b { position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); font-size: 14px; color: var(--muted); }
+  .l-steps { display: flex; gap: 6px; justify-content: center; }
+  .l-steps i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); } .l-steps i.on { background: var(--tc); }
+  .l-q { display: flex; flex-direction: column; gap: 12px; }
+  .l-q .eq { text-align: center; }
+  .tbtn-c { background: var(--tc) !important; box-shadow: 0 5px 0 var(--tcd) !important; }
+
+  .tbar { height: 10px; max-width: 320px; margin: 16px auto 0; background: #f4eee4; border-radius: 999px; overflow: hidden; }
+  .tbar div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--yellow), var(--orange)); border-radius: 999px; animation: drain linear forwards; }
+  @keyframes drain { to { width: 0; } }
+  .boss { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 24px; padding: 8px 14px; box-shadow: 0 5px 0 var(--line); margin-bottom: 26px; }
+  .boss .mon { width: 96px; height: 96px; flex: none; }
+  .boss .hp { flex: 1; } .boss .hp b { display: block; margin-bottom: 6px; }
+  .boss .meter div { background: linear-gradient(90deg, #ff5a5f, #ff9f43); }
+  .mon.hit { animation: hit .5s; }
+  @keyframes hit { 20% { transform: translateX(10px) rotate(10deg) scale(.88); filter: brightness(1.9); } 60% { transform: translateX(-6px) rotate(-6deg); } }
+  .mon.atk { animation: atk .55s; }
+  @keyframes atk { 45% { transform: translateX(-30px) scale(1.15); } }
+  .mon.dead { animation: vanish .9s forwards; }
+  .mem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (min-width: 620px) { .mem-grid { grid-template-columns: repeat(4, 1fr); } }
+  .mem { border: none; border-radius: 18px; min-height: 88px; font-size: clamp(22px, 6vw, 30px); font-weight: 800; direction: ltr; background: var(--tc); color: #fff;
+    box-shadow: 0 5px 0 var(--tcd); transition: transform .15s; }
+  .mem .back { font-size: 34px; opacity: .8; }
+  .mem.up { background: #f0edff; color: var(--primary-d); box-shadow: 0 5px 0 #d9d2ff; }
+  .mem.flip { animation: flipin .25s; }
+  .mem.up.ans { background: #fff1de; color: #a35400; box-shadow: 0 5px 0 #f3d7b0; }
+  .mem.done { background: var(--green) !important; color: #fff !important; box-shadow: 0 5px 0 var(--green-d) !important; }
+  @keyframes flipin { from { transform: rotateY(90deg); } to { transform: none; } }
+  .crown-new { background: linear-gradient(160deg, #fff3b0, #ffd23f); font-size: 20px; }
+
   @media (max-width: 380px) { .key { height: 58px; } .tile { min-height: 118px; } .opt { min-height: 74px; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -429,6 +536,17 @@
     </div>
     <div id="parent-body" hidden></div>
   </section>
+
+  <!-- ========== TIMES-TABLE JOURNEY ========== -->
+  <section class="screen" id="scr-tt" hidden>
+    <div class="top">
+      <button class="icon-btn" id="tt-back" aria-label="חזרה">→</button>
+      <b class="tt-title" id="tt-title"></b>
+      <span class="chip" id="tt-chip"></span>
+    </div>
+    <div id="tt-body"></div>
+    <div class="feedback" id="tt-msg"></div>
+  </section>
 </div>
 
 <div class="overlay" id="reveal">
@@ -452,7 +570,7 @@ const KEY = 'tair-math-v2';
 const DEF = () => ({
   name: '', gender: '', stars: 0, xp: 0, freeBoxes: 0,
   heroes: { owned: {}, skin: {}, buddy: '' },
-  streak: { last: '', count: 0 }, stats: {}, days: {}, best: {},
+  streak: { last: '', count: 0 }, stats: {}, days: {}, best: {}, tt: { f: {}, st: {}, daily: { last: '', streak: 0 } },
   settings: { grade: 0, add: true, sub: true, mul: true, div: true, big: false, frac: false, dec: false, pct: false,
               range: 1000, tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], perRound: 10, voice: true, sound: true }
 });
@@ -936,7 +1054,7 @@ const MODES = {
   match:   { t: 'התאמת זוגות',  e: '🃏', sym: '=',  cls: 't-pink',   c: ['--pink', '--pink-d'],     d: 'מוצאים זוגות' },
   missing: { t: 'המספר החסר',   e: '🧩', sym: '□',  cls: 't-orange', c: ['--orange', '--orange-d'], d: 'מי מתחבא?' },
   tf:      { t: 'נכון או לא?',  e: '⚡', sym: '✓',  cls: 't-teal',   c: ['--teal', '--teal-d'],     d: () => g('החליטי מהר', 'החלט מהר') },
-  times:   { t: 'אלופי לוח הכפל', e: '✖️', sym: '×', cls: 't-green', c: ['--green', '--green-d'], d: 'לוח אחרי לוח, עד הכתר 👑', minGrade: 3 },
+  times:   { t: 'מסע לוח הכפל', e: '🦉', sym: '×', cls: 't-green', c: ['--green', '--green-d'], d: 'לומדים עם חיות, עד הכתר 👑', minGrade: 2 },
   story:   { t: 'סיפורי חשבון', e: '📖', sym: '+',  cls: 't-yellow dark', c: ['--yellow', '--yellow-d'], d: 'שאלות מילוליות' },
   race:    { t: 'מרוץ נגד השעון', e: '⏱️', cls: 't-red', c: ['--red', '--red-d'] }
 };
@@ -971,6 +1089,7 @@ let R = null;
 // timeouts that die with the round (going home or starting a new round cancels them)
 function later(fn, ms) { const r = R; setTimeout(() => { if (R === r && R) fn(); }, ms); }
 function startMode(mode, table) {
+  if (mode === 'times') return openJourney();
   ac();
   if (R && R.timer) clearInterval(R.timer);
   R = { mode, idx: 0, total: P.settings.perRound, correct: 0, answered: 0, stars: 0, t0: Date.now(), combo: 0, bestCombo: 0,
@@ -982,7 +1101,6 @@ function startMode(mode, table) {
   show('scr-game');
   if (mode === 'match') initMatch();
   else if (mode === 'race') startRace();
-  else if (mode === 'times') { if (table) startTable(table); else renderTablePicker(); }
   else nextQ();
 }
 function newProblem(filter) {
@@ -1060,10 +1178,6 @@ const RENDER = {
     R.say = `${p.say} שווה ${fmt(R.shown)}?`;
     $('#g-body').innerHTML = `<div class="prompt-card pop">${cardTop()}${exprP(p, `<span class="slot typed" id="slot">${fmt(R.shown)}</span>`)}</div>
       <div class="options tf"><button class="opt yes" data-tf="1">✓ נכון</button><button class="opt no" data-tf="0">✗ לא נכון</button></div>`;
-  },
-  times() {
-    const p = R.p = timesProblem(); R.say = p.say; R.expect = p.ans; R.hidden = null;
-    $('#g-body').innerHTML = `<div class="prompt-card pop">${cardTop()}${exprP(p, SLOT)}</div>${numpadHTML(false)}`;
   }
 };
 function numpadHTML(dot) {
@@ -1081,28 +1195,6 @@ function tableState(t) {
   if (!st || !st.r.length) return { pct: null, master: false };
   const pct = st.r.reduce((x, y) => x + y, 0) / st.r.length;
   return { pct, master: st.r.length >= MASTER_N && pct >= .9 };
-}
-function renderTablePicker() {
-  const done = ALL_TABLES.filter(t => tableState(t).master).length;
-  setProg(done / ALL_TABLES.length);
-  setMeta(`✖️ אלופי לוח הכפל · ${done} מתוך ${ALL_TABLES.length} לוחות עם כתר 👑`);
-  $('#g-body').innerHTML = `<div class="tgrid">${ALL_TABLES.map(t => {
-      const s = tableState(t);
-      return `<button class="tbtn" data-table="${t}"><b>${t}</b><small>${s.master ? '👑 אלוף' : s.pct === null ? 'עוד לא תרגלנו' : Math.round(s.pct * 100) + '% נכון'}</small></button>`;
-    }).join('')}
-    <button class="tbtn mix" data-table="mix" style="--c:var(--primary);--cd:var(--primary-d)"><b>🔀 הכול מעורבב</b><small>המשחק בוחר את הלוחות שהכי צריך לתרגל</small></button></div>
-    <div class="muted" style="text-align:center;margin-top:14px;font-size:15px">${g('בחרי', 'בחר')} לוח. כתר 👑 מקבלים כשעונים נכון כמעט תמיד על הלוח.</div>`;
-}
-function startTable(t) {
-  R.table = t; R.idx = 0; R.total = t === 'mix' ? P.settings.perRound : 10;
-  R.queue = t === 'mix' ? null : shuffle(range(1, 10));
-  R.wasMaster = t === 'mix' ? null : tableState(t).master;
-  sfx('tap'); nextQ();
-}
-function timesProblem() {
-  if (R.table === 'mix') { const t = wpick(ALL_TABLES, ALL_TABLES.map(x => skillWeight('mul' + x))), o = tableFact(t); return Math.random() < .5 ? intProblem(t, o, '×', 'mul' + t) : intProblem(o, t, '×', 'mul' + t); }
-  const t = R.table, o = R.queue.pop();
-  return Math.random() < .5 ? intProblem(t, o, '×', 'mul' + t) : intProblem(o, t, '×', 'mul' + t);
 }
 function updateSlot() {
   const s = $('#slot'); if (!s) return;
@@ -1506,6 +1598,566 @@ document.addEventListener('change', e => {
   save();
 });
 
+
+/* ==================================================
+   Times-table journey ("מסע לוח הכפל")
+   Stations by difficulty, each with an animal guide: lesson -> practice -> fast recall -> boss.
+   Every fact (7x8 and 8x7 are one fact) has a Leitner box; it climbs only on a fast, correct answer
+   on a day it is due, so gold ("בעל פה") means fast recall proven on several different days.
+   No stars or boxes here on purpose: the reward is the 100 map turning gold.
+   ================================================== */
+const TT_INT = [0, 1, 2, 4, 7, 14];   // days until a fact comes back, by box
+const TT_GOLD = 3;                     // box from which a fact counts as known by heart
+const TT_ST = [
+  { id: 's1',  tables: [1, 10], ani: 'owl',    name: 'חכמון הינשוף',        c: '#a1887f', cd: '#6d4c41', soft: '#f1e8e3' },
+  { id: 's2',  tables: [2],     ani: 'bunny',  name: 'קופצי הארנב',          c: '#ff6fae', cd: '#d94b8a', soft: '#ffe3f0' },
+  { id: 's5',  tables: [5],     ani: 'star',   name: 'זוהרה כוכבת הים',      c: '#ff8a65', cd: '#e0603b', soft: '#ffe6dc' },
+  { id: 's9',  tables: [9],     ani: 'monkey', name: 'בננוש הקוף',           c: '#c68a4a', cd: '#8d5524', soft: '#f6e7d4' },
+  { id: 's3',  tables: [3],     ani: 'dino',   name: 'טרי הדינוזאור',        c: '#2ecc71', cd: '#1f9d55', soft: '#dcf7e8' },
+  { id: 's4',  tables: [4],     ani: 'puppy',  name: 'שוקו הכלבלב',          c: '#ff9f43', cd: '#de7a12', soft: '#ffeedc' },
+  { id: 's6',  tables: [6],     ani: 'bug',    name: 'נקודי פרת משה רבנו',   c: '#ff5a5f', cd: '#d63c41', soft: '#ffe1e2' },
+  { id: 's8',  tables: [8],     ani: 'octo',   name: 'דיו התמנון',           c: '#8e5cf7', cd: '#6237c9', soft: '#ece3ff' },
+  { id: 's7',  tables: [7],     ani: 'dragon', name: 'גץ הדרקון',            c: '#1dd1a1', cd: '#0f9f7a', soft: '#d6f7ee' },
+  { id: 's11', tables: [11],    ani: 'peng',   name: 'פיפ ופופ הפינגווינים', c: '#3fa7ff', cd: '#1f7fd1', soft: '#dff0ff', bonus: true }
+];
+const TT_LV = ['f-new', 'f-learn', 'f-fast', 'f-gold'];
+const TT_LV_NAME = ['עוד לא', 'בתרגול', 'מהיר', 'בעל פה'];
+const TT_KINDS = {
+  prac:  { n: 10, timed: false, t: '✏️ תרגול' },
+  speed: { n: 15, timed: true,  t: '⚡ שליפה מהירה' },
+  boss:  { n: 0,  timed: true,  t: '👾 קרב בוס' },
+  daily: { n: 20, timed: true,  t: '🔥 האתגר היומי' }
+};
+const LT = s => `<span class="ltr">${s}</span>`;
+const ttKey = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
+const tableLabel = s => s.tables.length > 1 ? `לוח ${s.tables[0]} ולוח ${s.tables[1]}` : `לוח ${s.tables[0]}`;
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
+function ttData() { return P.tt || (P.tt = { f: {}, st: {}, daily: { last: '', streak: 0 } }); }
+function ttStage(s) { const D = ttData(); return D.st[s.id] || (D.st[s.id] = {}); }
+function ttFactList(s) {   // [a, b] pairs as the table reads: 7 × 1 ... 7 × 10, one per fact
+  const seen = new Set(), out = [];
+  s.tables.forEach(t => range(1, 10).forEach(k => { const key = ttKey(t, k); if (!seen.has(key)) { seen.add(key); out.push([t, k]); } }));
+  return out;
+}
+const ttFacts = s => ttFactList(s).map(([a, b]) => ttKey(a, b));
+function ttLevel(k) {
+  const f = ttData().f[k];
+  if (!f || !f.s) return 0;
+  return f.b >= TT_GOLD ? 3 : f.b >= 1 ? 2 : 1;
+}
+const ttUnlocked = i => i === 0 || !!ttStage(TT_ST[i - 1]).prac || !!ttStage(TT_ST[i]).prac;
+const ttCrown = s => ttFacts(s).every(k => ttLevel(k) === 3);
+function ttMapCount() { let n = 0; range(1, 10).forEach(r => range(1, 10).forEach(c => { if (ttLevel(ttKey(r, c)) === 3) n++; })); return n; }
+function ttGrade(k, ok, fast) {
+  const D = ttData(), f = D.f[k] || (D.f[k] = { b: 0, d: '', s: 0 }), t = today();
+  f.s++;
+  if (!ok) { f.b = 0; f.d = t; }
+  else if (fast) { if (!f.d || f.d <= t) { f.b = Math.min(5, f.b + 1); f.d = addDays(TT_INT[f.b]); } }
+  else if (!f.d || f.d < t) f.d = t;
+  const [a, b] = k.split('x').map(Number), tb = ALL_TABLES.includes(b) ? b : ALL_TABLES.includes(a) ? a : 0;
+  if (tb) record('mul' + tb, ok); else save();   // parents' heat map keeps working
+}
+function ttWeight(k) {
+  const f = ttData().f[k];
+  if (!f || !f.s) return 3;
+  const due = f.d <= today();
+  return (due ? 3 : .4) * (6 - f.b) / 6 + (f.b === 0 ? 2 : 0);
+}
+function ttPick(pool, n, avoid = []) {   // weighted by need, no repeats until the pool runs out
+  const out = []; let left = pool.filter(k => !avoid.includes(k));
+  if (!left.length) left = pool.slice();
+  while (out.length < n && pool.length) {
+    if (!left.length) left = pool.slice();
+    const k = wpick(left, left.map(ttWeight)); out.push(k); left = left.filter(x => x !== k);
+  }
+  return out;
+}
+function ttReview(except) {   // facts of stations already practised, minus the current station's
+  const own = new Set(except ? ttFacts(except) : []);
+  return [...new Set(TT_ST.filter(s => s !== except && ttStage(s).prac).flatMap(ttFacts))].filter(k => !own.has(k));
+}
+function ttMigrate() {   // tables that already had a crown in the old trainer start practised
+  const D = ttData(); if (D.mig) return; D.mig = 1;
+  TT_ST.forEach(s => { if (s.tables.every(t => ALL_TABLES.includes(t) && tableState(t).master)) { const st = ttStage(s); st.lesson = st.prac = true; } });
+  save();
+}
+
+/* ---- animal guides (original drawings) ---- */
+const EYE = (x, y, r = 8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + 1}" cy="${y + 1}" r="${(r * .56).toFixed(1)}" fill="${INK}"/><circle cx="${x + 2.4}" cy="${y - 1.6}" r="${(r * .2).toFixed(1)}" fill="#fff"/>`;
+const CHEEK = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.6" fill="#ff7aa8" opacity=".45"/>`;
+const SMILE = (x, y, w = 8, c = INK) => `<path d="M${x - w} ${y} Q${x} ${y + w * .9} ${x + w} ${y}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+const SHADOW = '<ellipse cx="60" cy="114" rx="30" ry="5" fill="#000" opacity=".08"/>';
+const ANI = {
+  owl: () => `<path d="M32 40 L26 12 L48 30 Z" fill="#6d4c41"/><path d="M88 40 L94 12 L72 30 Z" fill="#6d4c41"/>
+    <ellipse cx="60" cy="66" rx="38" ry="42" fill="#8d6e63"/>
+    <ellipse cx="24" cy="74" rx="10" ry="22" fill="#6d4c41" transform="rotate(12 24 74)"/><ellipse cx="96" cy="74" rx="10" ry="22" fill="#6d4c41" transform="rotate(-12 96 74)"/>
+    <ellipse cx="60" cy="84" rx="24" ry="22" fill="#d7ccc8"/>
+    <path d="M50 80 q4 4 8 0 M62 80 q4 4 8 0 M56 90 q4 4 8 0" fill="none" stroke="#bcaaa4" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="44" cy="52" r="15" fill="#ffcc80"/><circle cx="76" cy="52" r="15" fill="#ffcc80"/>${EYE(44, 52, 11)}${EYE(76, 52, 11)}
+    <path d="M54 63 L66 63 L60 73 Z" fill="#ff9800"/>
+    <path d="M48 106 l-4 6 M52 106 v7 M56 106 l4 6 M64 106 l-4 6 M68 106 v7 M72 106 l4 6" stroke="#ff9800" stroke-width="3" stroke-linecap="round"/>`,
+  bunny: () => `<ellipse cx="44" cy="30" rx="11" ry="27" fill="#fff" stroke="#e0d6ef" stroke-width="2" transform="rotate(-10 44 30)"/>
+    <ellipse cx="44" cy="32" rx="5.5" ry="19" fill="#ffb3cf" transform="rotate(-10 44 32)"/>
+    <ellipse cx="76" cy="30" rx="11" ry="27" fill="#fff" stroke="#e0d6ef" stroke-width="2" transform="rotate(10 76 30)"/>
+    <ellipse cx="76" cy="32" rx="5.5" ry="19" fill="#ffb3cf" transform="rotate(10 76 32)"/>
+    <circle cx="60" cy="72" r="36" fill="#fff" stroke="#e0d6ef" stroke-width="2"/>
+    ${EYE(47, 66, 8)}${EYE(73, 66, 8)}${CHEEK(37, 81)}${CHEEK(83, 81)}
+    <ellipse cx="60" cy="78" rx="5" ry="3.6" fill="#ff6fae"/>
+    <path d="M60 81 v5 M60 86 q-5 4 -9 0 M60 86 q5 4 9 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="56" y="88" width="8" height="7" rx="2" fill="#fff" stroke="#d6cbe8"/>
+    <path d="M34 78 h-15 M34 85 l-14 4 M86 78 h15 M86 85 l14 4" stroke="#b9a9d6" stroke-width="2" stroke-linecap="round"/>`,
+  star: () => `<polygon points="60,16 74,45 106,49 82,71 89,104 60,88 31,104 38,71 14,49 46,45" fill="#ff8a65" stroke="#ff8a65" stroke-width="12" stroke-linejoin="round"/>
+    <circle cx="60" cy="31" r="3" fill="#ffd0bf"/><circle cx="94" cy="53" r="3" fill="#ffd0bf"/><circle cx="84" cy="94" r="3" fill="#ffd0bf"/><circle cx="36" cy="94" r="3" fill="#ffd0bf"/><circle cx="26" cy="53" r="3" fill="#ffd0bf"/>
+    ${EYE(51, 60, 8)}${EYE(69, 60, 8)}${CHEEK(42, 72)}${CHEEK(78, 72)}${SMILE(60, 72, 7)}`,
+  monkey: () => `<ellipse cx="60" cy="104" rx="22" ry="12" fill="#8d5524"/>
+    <path d="M90 100 q16 -4 18 -22 q5 20 -18 28 z" fill="#ffd23f" stroke="#e0a400" stroke-width="2"/>
+    <circle cx="24" cy="60" r="14" fill="#8d5524"/><circle cx="24" cy="60" r="8" fill="#f1c27d"/>
+    <circle cx="96" cy="60" r="14" fill="#8d5524"/><circle cx="96" cy="60" r="8" fill="#f1c27d"/>
+    <circle cx="60" cy="58" r="36" fill="#8d5524"/><path d="M52 25 Q57 8 63 23 Q69 13 72 27" fill="#8d5524"/>
+    <path d="M60 46 c-10 -10 -30 -6 -28 10 c-8 6 -4 30 28 30 c32 0 36 -24 28 -30 c2 -16 -18 -20 -28 -10 z" fill="#f1c27d"/>
+    ${EYE(49, 58, 8)}${EYE(71, 58, 8)}<circle cx="56" cy="70" r="1.8" fill="${INK}"/><circle cx="64" cy="70" r="1.8" fill="${INK}"/>${SMILE(60, 75, 9)}`,
+  dino: () => `<circle cx="60" cy="56" r="46" fill="#43a047"/><circle cx="60" cy="58" r="37" fill="#81c784"/>
+    <circle cx="22" cy="44" r="4" fill="#2e7d32"/><circle cx="98" cy="44" r="4" fill="#2e7d32"/><circle cx="34" cy="20" r="4" fill="#2e7d32"/><circle cx="86" cy="20" r="4" fill="#2e7d32"/><circle cx="60" cy="13" r="4" fill="#2e7d32"/>
+    <ellipse cx="60" cy="74" rx="32" ry="30" fill="#66bb6a"/>
+    <path d="M42 52 L34 24 L52 46 Z" fill="#fff3e0" stroke="#e8d5b5" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M78 52 L86 24 L68 46 Z" fill="#fff3e0" stroke="#e8d5b5" stroke-width="2" stroke-linejoin="round"/>
+    ${EYE(46, 66, 7)}${EYE(74, 66, 7)}
+    <ellipse cx="60" cy="88" rx="17" ry="11" fill="#81c784"/>
+    <path d="M55 78 L60 64 L65 78 Z" fill="#fff3e0" stroke="#e8d5b5" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="55" cy="86" r="2" fill="${INK}"/><circle cx="65" cy="86" r="2" fill="${INK}"/>${SMILE(60, 92, 7)}${CHEEK(36, 80)}${CHEEK(84, 80)}`,
+  puppy: () => `<path d="M36 92 q24 14 48 0" stroke="#3fa7ff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="101" r="5" fill="#ffd23f"/>
+    <circle cx="60" cy="64" r="34" fill="#e0b07a"/>
+    <ellipse cx="29" cy="62" rx="12" ry="24" fill="#8d6e63" transform="rotate(18 29 62)"/><ellipse cx="91" cy="62" rx="12" ry="24" fill="#8d6e63" transform="rotate(-18 91 62)"/>
+    <ellipse cx="73" cy="55" rx="12" ry="11" fill="#c48b52"/>
+    ${EYE(48, 58, 7.5)}${EYE(72, 57, 7.5)}
+    <ellipse cx="60" cy="79" rx="17" ry="12" fill="#f8e6cf"/><ellipse cx="60" cy="72" rx="6" ry="4.5" fill="${INK}"/>
+    <path d="M56 84 q4 10 8 0 z" fill="#ff6fae"/>
+    <path d="M60 76 v4 M60 80 q-5 4 -9 0 M60 80 q5 4 9 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`,
+  bug: () => `<path d="M28 66 l-12 -6 M26 80 h-14 M30 94 l-12 8 M92 66 l12 -6 M94 80 h14 M90 94 l12 8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="60" cy="78" r="36" fill="#e53935"/><path d="M60 50 V113" stroke="${INK}" stroke-width="3"/>
+    <circle cx="44" cy="72" r="6" fill="${INK}"/><circle cx="76" cy="72" r="6" fill="${INK}"/><circle cx="40" cy="92" r="5" fill="${INK}"/><circle cx="80" cy="92" r="5" fill="${INK}"/><circle cx="51" cy="104" r="4" fill="${INK}"/><circle cx="69" cy="104" r="4" fill="${INK}"/>
+    <path d="M51 28 q-6 -12 -14 -12 M69 28 q6 -12 14 -12" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="37" cy="16" r="4" fill="${INK}"/><circle cx="83" cy="16" r="4" fill="${INK}"/>
+    <circle cx="60" cy="45" r="22" fill="${INK}"/>${EYE(52, 42, 7)}${EYE(68, 42, 7)}${SMILE(60, 52, 7, '#fff')}${CHEEK(45, 52)}${CHEEK(75, 52)}`,
+  octo: () => [28, 37, 46, 55, 65, 74, 83, 92].map((x, i) => `<path d="M${x} 70 q${i % 2 ? 8 : -8} 18 0 34 q-4 6 -9 2" stroke="#8e5cf7" stroke-width="10" fill="none" stroke-linecap="round"/>`).join('') +
+    `<ellipse cx="60" cy="52" rx="38" ry="36" fill="#9c6ade"/><circle cx="40" cy="30" r="5" fill="#b98cf0"/><circle cx="80" cy="27" r="4" fill="#b98cf0"/><circle cx="62" cy="22" r="3" fill="#b98cf0"/>
+    ${EYE(47, 54, 9)}${EYE(73, 54, 9)}${CHEEK(37, 66)}${CHEEK(83, 66)}${SMILE(60, 68, 8)}`,
+  dragon: () => `<path d="M32 62 L4 34 L12 62 L2 74 L32 76 Z" fill="#0f9f7a" stroke="#0f9f7a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M88 62 L116 34 L108 62 L118 74 L88 76 Z" fill="#0f9f7a" stroke="#0f9f7a" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="60" cy="98" rx="24" ry="15" fill="#1dd1a1"/><ellipse cx="60" cy="101" rx="14" ry="9" fill="#fff3c4"/>
+    <path d="M41 36 L34 12 L51 29 Z" fill="#ffd23f"/><path d="M79 36 L86 12 L69 29 Z" fill="#ffd23f"/><path d="M54 28 L60 16 L66 28 Z" fill="#0f9f7a"/>
+    <circle cx="60" cy="58" r="32" fill="#1dd1a1"/>${EYE(47, 52, 8)}${EYE(73, 52, 8)}
+    <ellipse cx="60" cy="73" rx="20" ry="13" fill="#6ee6c2"/><circle cx="54" cy="70" r="2" fill="${INK}"/><circle cx="66" cy="70" r="2" fill="${INK}"/>${SMILE(60, 77, 7)}${CHEEK(36, 66)}${CHEEK(84, 66)}`,
+  peng: () => [[36, '#ff5a5f'], [84, '#3fa7ff']].map(([x, sc]) => `
+    <ellipse cx="${x - 20}" cy="78" rx="6" ry="15" fill="${INK}" transform="rotate(22 ${x - 20} 78)"/><ellipse cx="${x + 20}" cy="78" rx="6" ry="15" fill="${INK}" transform="rotate(-22 ${x + 20} 78)"/>
+    <ellipse cx="${x - 8}" cy="107" rx="7" ry="3.5" fill="#ff9f43"/><ellipse cx="${x + 8}" cy="107" rx="7" ry="3.5" fill="#ff9f43"/>
+    <ellipse cx="${x}" cy="72" rx="21" ry="34" fill="${INK}"/><ellipse cx="${x}" cy="76" rx="15" ry="28" fill="#fff"/>
+    ${EYE(x - 7, 56, 5.5)}${EYE(x + 7, 56, 5.5)}<path d="M${x - 5} 63 L${x + 5} 63 L${x} 70 Z" fill="#ff9f43"/>
+    <path d="M${x - 15} 75 h30" stroke="${sc}" stroke-width="6" stroke-linecap="round"/>`).join('')
+};
+const aniSVG = name => `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${SHADOW}${ANI[name]()}</svg>`;
+const monsterSVG = c => `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${SHADOW}
+  <path d="M38 34 L28 10 L50 28 Z" fill="#fff3e0"/><path d="M82 34 L92 10 L70 28 Z" fill="#fff3e0"/>
+  <path d="M20 100 Q8 52 40 30 Q60 18 80 30 Q112 52 100 100 Q90 110 80 100 Q70 112 60 100 Q50 112 40 100 Q30 110 20 100 Z" fill="${c}"/>
+  <circle cx="60" cy="58" r="17" fill="#fff"/><circle cx="62" cy="60" r="8.5" fill="${INK}"/><circle cx="65" cy="56" r="3" fill="#fff"/>
+  <path d="M42 38 L78 44" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 82 Q60 96 80 82 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M47 84 L51 90 L55 86 L60 91 L65 86 L69 90 L73 84" fill="none" stroke="${INK}" stroke-width="2"/></svg>`;
+
+/* ---- lesson visuals ---- */
+const V_ARR = (rows, cols, em, cls = '') => `<div class="arr ${cls}" style="grid-template-columns:repeat(${cols},auto)">${Array.from({ length: rows * cols }, (_, i) =>
+  `<span style="animation-delay:${(Math.floor(i / cols) * .35 + (i % cols) * .05).toFixed(2)}s">${em}</span>`).join('')}</div>`;
+const V_EQ = (html, delay = 0) => `<div class="eq" style="animation-delay:${delay}s">${html}</div>`;
+const V_SKIP = (t, n = 10) => `<div class="skip">${range(1, n).map(k => `<span style="--i:${k - 1}">${t * k}</span>`).join('')}</div>`;
+const V_HOPS = nums => `<div class="hops">${nums.map((v, i) => `<span style="--i:${i}">${v}</span>`).join('<i>→</i>')}</div>`;
+const V_FING = n => `<div class="fingers">${range(1, 10).map(k => `<i class="${k === n ? 'fold' : ''}"><b>${k}</b></i>`).join('')}</div>`;
+function ttChipsFor(s) { return `<div class="fchips">${ttFactList(s).map(([a, b]) => `<span class="fchip ${TT_LV[ttLevel(ttKey(a, b))]}">${a} × ${b}</span>`).join('')}</div>`; }
+const ttLegend = () => `<div class="legend tt-legend">${TT_LV.map((c, i) => `<span><i class="${c}"></i>${TT_LV_NAME[i]}</span>`).join('')}</div>`;
+
+/* ---- lessons: text is shown and read aloud; ask = a question that must be answered to go on ---- */
+const TT_LESSON = {
+  s1: () => [
+    { text: `שלום ${N()}! אני חכמון הינשוף, ואני ${g('אלווה אותך', 'אלווה אותך')} במסע. כפל זה דרך מהירה לספור קבוצות שוות.`,
+      vis: V_ARR(3, 4, '🔵') + V_EQ('4 + 4 + 4 = 12', 1.2) + V_EQ('3 × 4 = 12', 1.8) },
+    { text: `כפול 1 זה קבוצה אחת בלבד, אז המספר נשאר בדיוק אותו דבר.`, vis: V_ARR(1, 7, '🌰') + V_EQ('1 × 7 = 7', .8) },
+    { text: `${g('נסי', 'נסה')}: כמה זה ${LT('1 × 8')}?`, ask: [1, 8] },
+    { text: `כפול 10 זה הכי קל: כותבים את המספר ומוסיפים אפס בסוף.`, vis: V_EQ('6 × 10 = 6<span class="hl">0</span>') + V_EQ('3 × 10 = 3<span class="hl">0</span>', .6) },
+    { text: `${g('נסי', 'נסה')}: כמה זה ${LT('4 × 10')}?`, ask: [4, 10] },
+    { text: `ועכשיו סוד גדול: ${LT('3 × 4')} זה בדיוק כמו ${LT('4 × 3')}. מסובבים את הקבוצות, והתוצאה לא משתנה. זה חוסך לנו חצי מהלוח!`,
+      vis: V_ARR(3, 4, '🟣', 'rot') + V_EQ('3 × 4 = 4 × 3 = 12', 2.6) }
+  ],
+  s2: () => [
+    { text: `היי! אני קופצי. ארנבים תמיד באים בזוגות, ולכן כפול 2 זה כפיל: המספר ועוד פעם אותו מספר.`, vis: V_ARR(2, 6, '🥕') + V_EQ('2 × 6 = 6 + 6 = 12', 1) },
+    { text: `${g('בואי', 'בוא')} נקפוץ בשתיים: 2, 4, 6, 8, 10, 12, 14, 16, 18, 20.`, vis: V_SKIP(2) },
+    { text: `כמה זה ${LT('2 × 7')}?`, ask: [2, 7] },
+    { text: `טיפ: כל התשובות בלוח 2 הן מספרים זוגיים. אם יצא מספר אי זוגי, כדאי לבדוק שוב.`, vis: V_EQ('2 × 8 = 8 + 8 = 16') },
+    { text: `כמה זה ${LT('9 × 2')}?`, ask: [9, 2] }
+  ],
+  s5: () => [
+    { text: `שלום! אני זוהרה, ויש לי 5 זרועות. כשסופרים בחמישיות, כל תשובה נגמרת ב-0 או ב-5.`, vis: V_SKIP(5) },
+    { text: `טריק: כפול 5 זה חצי מכפול 10. ${LT('6 × 10 = 60')}, והחצי של 60 הוא 30. אז ${LT('6 × 5 = 30')}.`, vis: V_HOPS(['6 × 10 = 60', '÷ 2', '6 × 5 = 30']) },
+    { text: `כמה זה ${LT('5 × 8')}?`, ask: [5, 8] },
+    { text: `עוד דוגמה: ${LT('4 × 10 = 40')}, והחצי של 40 הוא 20. אז ${LT('4 × 5 = 20')}.`, vis: V_HOPS(['4 × 10 = 40', '÷ 2', '4 × 5 = 20']) },
+    { text: `כמה זה ${LT('7 × 5')}?`, ask: [7, 5] }
+  ],
+  s9: () => [
+    { text: `היי! אני בננוש, ויש לי טריק סודי לכפול 9 עם עשר האצבעות שלך!`, vis: V_FING(0) },
+    { text: `${LT('9 × 4')}: מקפלים את האצבע הרביעית. משמאל לה 3 אצבעות, ומימין לה 6 אצבעות. התשובה היא 36!`, vis: V_FING(4) + V_EQ('9 × 4 = 36', 1.6) },
+    { text: `${g('נסי', 'נסה')} עם האצבעות: כמה זה ${LT('9 × 7')}?`, ask: [9, 7], vis: V_FING(7) },
+    { text: `ועוד סוד: בלוח 9, אם מחברים את שתי הספרות של התשובה, תמיד יוצא 9. ב-36: 3 ועוד 6 זה 9.`, vis: V_SKIP(9) },
+    { text: `ודרך נוספת: כפול 9 זה כפול 10 פחות פעם אחת. ${LT('9 × 6')} זה 60 פחות 6, כלומר 54.`, vis: V_EQ('6 × 10 − 6 = 54') },
+    { text: `כמה זה ${LT('6 × 9')}?`, ask: [6, 9] }
+  ],
+  s3: () => [
+    { text: `שלום! אני טרי, ויש לי 3 קרניים. כפול 3 זה כפול 2 ועוד פעם אחת.`, vis: V_ARR(3, 6, '🍃') + V_EQ('3 × 6 = 12 + 6 = 18', 1.4) },
+    { text: `${g('בואי', 'בוא')} נקפוץ בשלשות: 3, 6, 9, 12, 15, 18, 21, 24, 27, 30.`, vis: V_SKIP(3) },
+    { text: `כמה זה ${LT('3 × 7')}?`, ask: [3, 7] },
+    { text: `הרבה מלוח 3 כבר מוכר לך מהתחנות הקודמות. הירוקים והזהובים כבר אצלך, ואת השאר נשנן עכשיו.`, vis: () => ttChipsFor(TT_ST[4]) },
+    { text: `כמה זה ${LT('8 × 3')}?`, ask: [8, 3] }
+  ],
+  s4: () => [
+    { text: `הב הב! אני שוקו, ויש לי 4 רגליים. כפול 4 זה כפיל של כפיל.`, vis: V_HOPS(['6', '12', '24']) + V_EQ('4 × 6 = 24', 1) },
+    { text: `${LT('4 × 7')}: הכפיל של 7 הוא 14, והכפיל של 14 הוא 28.`, vis: V_HOPS(['7', '14', '28']) },
+    { text: `כמה זה ${LT('4 × 8')}?`, ask: [4, 8] },
+    { text: `קופצים בארבעות: 4, 8, 12, 16, 20, 24, 28, 32, 36, 40.`, vis: V_SKIP(4) },
+    { text: `כמה זה ${LT('6 × 4')}?`, ask: [6, 4] }
+  ],
+  s6: () => [
+    { text: `שלום! אני נקודי, ויש לי 6 רגליים. כפול 6 זה כפול 5 ועוד פעם אחת.`, vis: V_ARR(6, 4, '🔴') + V_EQ('6 × 4 = 20 + 4 = 24', 2) },
+    { text: `הסוד של נקודי: כשכופלים 6 במספר זוגי, התשובה נגמרת באותו מספר. ${LT('6 × 4 = 24')}, ${LT('6 × 6 = 36')}, ${LT('6 × 8 = 48')}.`,
+      vis: V_EQ('6 × <span class="hl">4</span> = 2<span class="hl">4</span>') + V_EQ('6 × <span class="hl">6</span> = 3<span class="hl">6</span>', .5) + V_EQ('6 × <span class="hl">8</span> = 4<span class="hl">8</span>', 1) },
+    { text: `כמה זה ${LT('6 × 7')}? רמז: ${LT('5 × 7 = 35')}, ועוד 7.`, ask: [6, 7] },
+    { text: `כמה זה ${LT('8 × 6')}?`, ask: [8, 6] }
+  ],
+  s8: () => [
+    { text: `שלום! אני דיו, ויש לי 8 זרועות. כפול 8 זה כפיל, כפיל, כפיל.`, vis: V_HOPS(['7', '14', '28', '56']) + V_EQ('8 × 7 = 56', 1.4) },
+    { text: `יש גם שיר קטן: 5, 6, 7, 8. כלומר ${LT('56 = 7 × 8')}!`, vis: V_EQ('<span class="hl">5 6</span> = <span class="hl">7</span> × <span class="hl">8</span>') },
+    { text: `כמה זה ${LT('8 × 6')}?`, ask: [8, 6] },
+    { text: `ועוד אחד ששווה לזכור: ${LT('8 × 8 = 64')}.`, vis: V_ARR(8, 8, '🟣') + V_EQ('8 × 8 = 64', 3) },
+    { text: `כמה זה ${LT('7 × 8')}?`, ask: [7, 8] }
+  ],
+  s7: () => [
+    { text: `שלום! אני גץ, הדרקון של התחנה האחרונה. כמעט כל לוח 7 כבר מוכר לך מהתחנות הקודמות!`, vis: () => ttChipsFor(TT_ST[8]) },
+    { text: `כפול 7 זה כפול 5 ועוד כפול 2. ${LT('7 × 7')}: 35 ועוד 14, זה 49.`, vis: V_EQ('7 × 7 = 35 + 14 = 49') },
+    { text: `כמה זה ${LT('7 × 7')}?`, ask: [7, 7] },
+    { text: `קופצים בשביעיות: 7, 14, 21, 28, 35, 42, 49, 56, 63, 70.`, vis: V_SKIP(7) },
+    { text: `כמה זה ${LT('7 × 6')}?`, ask: [7, 6] }
+  ],
+  s11: () => [
+    { text: `שלום! אנחנו פיפ ופופ, ותמיד ביחד. כפול 11 עד 9 זה פשוט: כותבים את הספרה פעמיים.`, vis: V_EQ('11 × 4 = 44') + V_EQ('11 × 7 = 77', .6) },
+    { text: `כמה זה ${LT('11 × 6')}?`, ask: [11, 6] },
+    { text: `ו-${LT('11 × 10')}? כמו כפול 10: מוסיפים אפס, וזה 110.`, vis: V_EQ('11 × 10 = 110') },
+    { text: `כמה זה ${LT('11 × 8')}?`, ask: [11, 8] }
+  ]
+};
+function ttHint(q) {
+  const { a, b } = q, own = q.s ? q.s.tables : [];
+  const t = own.includes(a) ? a : own.includes(b) ? b : Math.max(a, b), o = t === a ? b : a;
+  const tips = {
+    1: `כפול 1, המספר נשאר אותו דבר`,
+    10: `כפול 10: ${LT(o)} ומוסיפים אפס בסוף`,
+    2: `כפיל: ${LT(`${o} + ${o}`)}`,
+    5: `${LT(`${o} × 10 = ${o * 10}`)}, ועכשיו החצי`,
+    9: `${LT(`${o} × 10 = ${o * 10}`)}, ועכשיו פחות ${o}`,
+    3: `${LT(`${o} × 2 = ${o * 2}`)}, ועוד ${o}`,
+    4: `כפיל של כפיל: ${LT(`${o} → ${o * 2} → ?`)}`,
+    6: `${LT(`${o} × 5 = ${o * 5}`)}, ועוד ${o}`,
+    8: `כפיל, כפיל, כפיל: ${LT(`${o} → ${o * 2} → ${o * 4} → ?`)}`,
+    7: `${LT(`${o} × 5 = ${o * 5}`)}, ועוד ${LT(`${o} × 2 = ${o * 2}`)}`,
+    11: o < 10 ? `כותבים את ${o} פעמיים` : `כמו כפול 10: מוסיפים אפס`
+  };
+  const tip = tips[t] || (o <= 10 && tips[o]) || '';
+  const dots = a <= 10 && b <= 10 && a * b <= 60 ? dotsHTML(a, b) : '';
+  return `טיפ: ${tip}${dots}`;
+}
+
+/* ---- navigation ---- */
+let J = { view: 'journey' }, TQ = null, TT_T = [];
+function ttLater(fn, ms) { const q = TQ; TT_T.push(setTimeout(() => { if (TQ === q && q) fn(); }, ms)); }
+function ttStop() { TT_T.forEach(clearTimeout); TT_T = []; TQ = null; try { speechSynthesis.cancel(); } catch (e) {} }
+function ttMsg(html, cls) { const m = $('#tt-msg'); m.className = 'feedback' + (cls ? ' ' + cls : ''); m.innerHTML = html || ''; }
+function ttHead(title, chip) { $('#tt-title').textContent = title; const c = $('#tt-chip'); c.hidden = !chip; c.innerHTML = chip || ''; }
+function ttColor(s) {
+  const e = $('#scr-tt'), c = s || { c: '#2ecc71', cd: '#1f9d55', soft: '#dcf7e8' };
+  [['--tc', c.c], ['--tcd', c.cd], ['--tsoft', c.soft], ['--mc', c.c], ['--mcd', c.cd]].forEach(([k, v]) => e.style.setProperty(k, v));
+}
+function ttBack() {
+  if (J.view === 'journey') return goHome();
+  if (J.view === 'map' || J.view === 'station' || J.si === undefined) return openJourney();
+  return openStation(J.si);
+}
+function openJourney() {
+  ac(); ttStop(); ttMigrate(); J = { view: 'journey' }; ttColor(null); ttMsg('');
+  const D = ttData(), dl = D.daily, doneToday = dl.last === today();
+  const streak = doneToday || dl.last === yesterday() ? dl.streak : 0;
+  const canDaily = TT_ST.some(s => ttStage(s).prac);
+  const nextI = TT_ST.findIndex((s, i) => ttUnlocked(i) && !ttStage(s).prac);
+  ttHead('מסע לוח הכפל', `🔥 ${streak}`);
+  $('#tt-body').innerHTML = `
+    <button class="daily${doneToday ? ' done' : ''}" data-tt="daily" ${canDaily ? '' : 'disabled'}>
+      <span class="big">${doneToday ? '✅' : '🔥'}</span>
+      <span><b>${doneToday ? 'האתגר היומי הושלם!' : 'האתגר היומי'}</b><small>${!canDaily ? 'נפתח אחרי התרגול בתחנה הראשונה'
+        : doneToday ? `רצף של ${streak} ${streak === 1 ? 'יום' : 'ימים'}. אפשר לשחק שוב` : '20 תרגילים מכל מה שלמדת. כל יום שומר על הרצף'}</small></span>
+    </button>
+    <button class="btn ghost map-btn" data-tt="map">🗺️ מפת 100 התרגילים · <b>${ttMapCount()}</b> בזהב</button>
+    <div class="path">${TT_ST.map((s, i) => ttStopHTML(s, i, i === nextI)).join('')}</div>`;
+  show('scr-tt');
+}
+function ttStopHTML(s, i, isNext) {
+  const open = ttUnlocked(i), st = ttStage(s), crown = ttCrown(s), facts = ttFacts(s), gold = facts.filter(k => ttLevel(k) === 3).length;
+  const sub = !open ? '🔒 נפתח אחרי התחנה הקודמת' : crown ? `👑 ${g('יודעת', 'יודע')} בעל פה!` : `${gold} מתוך ${facts.length} בזהב`;
+  const pips = ['lesson', 'prac', 'speed', 'boss'].map(k => `<i class="${st[k] ? 'on' : ''}"></i>`).join('');
+  return `<button class="stop${open ? '' : ' locked'}${isNext ? ' next' : ''}" style="--tc:${s.c};--tcd:${s.cd}" data-tt="station" data-arg="${i}" ${open ? '' : 'disabled'}>
+    ${crown ? '<span class="crown">👑</span>' : ''}<span class="ani">${aniSVG(s.ani)}</span>
+    <span><b>${tableLabel(s)}${s.bonus ? ' <span class="bonus">בונוס</span>' : ''}</b><small>${s.name}</small><small>${sub}</small><span class="pips">${pips}</span></span></button>`;
+}
+function openStation(i) {
+  ttStop(); const s = TT_ST[i], st = ttStage(s); J = { view: 'station', si: i }; ttColor(s); ttMsg('');
+  ttHead(tableLabel(s), ttCrown(s) ? '👑' : '');
+  const act = (k, e, t, d, on, done, wide) => `<button class="act${done ? ' done' : ''}${wide ? ' wide' : ''}" data-tt="${k}" ${on ? '' : 'disabled'}><span class="ti">${e}</span><span><b>${t}</b><br><small>${d}</small></span></button>`;
+  const intro = !st.lesson ? `${g('התחילי', 'התחל')} בשיעור קצר, ואחריו תרגול.` : !st.prac ? 'עכשיו לתרגול. 8 נכונות מתוך 10 פותחות את התחנה הבאה.'
+    : ttCrown(s) ? `${g('את יודעת', 'אתה יודע')} את כל הלוח בעל פה. ${g('תחזרי', 'תחזור')} לפעמים כדי לא לשכוח!` : 'כדי לקבל כתר 👑 כל התרגילים צריכים להגיע לזהב: תשובה מהירה ונכונה בכמה ימים שונים.';
+  $('#tt-body').innerHTML = `
+    <div class="st-hero"><div class="ani">${aniSVG(s.ani)}</div><h2>${s.name}</h2><p>${intro}</p></div>
+    <div class="acts">
+      ${act('lesson', '🎬', 'שיעור', 'הסבר עם ' + s.name.split(' ')[0], true, st.lesson, false)}
+      ${act('prac', '✏️', 'תרגול', 'בלי שעון, עם רמזים', st.lesson || st.prac, st.prac, false)}
+      ${act('speed', '⚡', 'שליפה מהירה', 'תשובה בתוך 3 שניות', st.prac, st.speed, false)}
+      ${act('boss', '👾', 'קרב בוס', 'רק תשובה מהירה פוגעת', st.prac, st.boss, false)}
+      ${act('mem', '🃏', 'זיכרון זוגות', 'תרגיל ותשובה', st.lesson || st.prac, st.mem, true)}
+    </div>
+    <div class="panel">${ttChipsFor(s)}${ttLegend()}</div>`;
+  show('scr-tt');
+}
+function openMap() {
+  ttStop(); J = { view: 'map' }; ttColor(null); ttMsg('');
+  ttHead('🗺️ מפת 100 התרגילים', `👑 ${ttMapCount()}/100`);
+  let rows = `<tr><th>×</th>${range(1, 10).map(c => `<th>${c}</th>`).join('')}</tr>`;
+  range(1, 10).forEach(r => {
+    rows += `<tr><th>${r}</th>${range(1, 10).map(c => { const lv = ttLevel(ttKey(r, c)); return `<td class="${TT_LV[lv]}">${lv === 3 ? r * c : ''}</td>`; }).join('')}</tr>`;
+  });
+  $('#tt-body').innerHTML = `<div class="panel"><div class="heat-wrap"><table class="map100">${rows}</table></div>${ttLegend()}
+    <div class="muted" style="text-align:center;font-size:15px;margin-top:10px;line-height:1.5">כל משבצת היא תרגיל. המספר נחשף כשהתרגיל מגיע לזהב: ${g('ענית', 'ענית')} עליו מהר ונכון בכמה ימים שונים. המטרה: כל המפה בזהב!</div></div>`;
+  show('scr-tt');
+}
+
+/* ---- lesson player ---- */
+function openLesson() {
+  ttStop(); const s = TT_ST[J.si];
+  J.view = 'lesson'; J.steps = TT_LESSON[s.id](); J.step = 0; TQ = { lesson: true };
+  ttRenderStep();
+}
+function ttRenderStep() {
+  const s = TT_ST[J.si], st = J.steps[J.step], last = J.step === J.steps.length - 1;
+  ttHead(`🎬 ${s.name}`, `${J.step + 1}/${J.steps.length}`); ttMsg('');
+  const vis = typeof st.vis === 'function' ? st.vis() : (st.vis || '');
+  let ctl;
+  if (st.ask) {
+    const [a, b] = st.ask; J.ans = a * b;
+    const opts = shuffle([J.ans, ...distractors(intProblem(a, b, '×', 'mul'))]);
+    ctl = `<div class="l-q"><div class="eq">${a} × ${b} = <span class="slot" id="slot">?</span></div>
+      <div class="options">${opts.map((o, i) => `<button class="opt o${i}" data-tt="lans" data-arg="${o}">${o}</button>`).join('')}</div></div>`;
+  } else {
+    ctl = `<div class="row" style="margin-top:0"><button class="btn ghost small" data-tt="lsay">🔊 שוב</button>
+      <button class="btn tbtn-c" data-tt="lnext">${last ? 'סיימתי! ✓' : 'הבא ←'}</button></div>`;
+  }
+  $('#tt-body').innerHTML = `<div class="lesson"><div class="l-top"><div class="ani">${aniSVG(s.ani)}</div><div class="bubble">${st.text}</div></div>
+    ${vis ? `<div class="l-vis">${vis}</div>` : ''}${ctl}<div class="l-steps">${J.steps.map((_, i) => `<i class="${i <= J.step ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  say(st.text);
+}
+function ttNextStep() { if (J.step < J.steps.length - 1) { J.step++; ttRenderStep(); } else ttFinishLesson(); }
+function ttLessonAnswer(btn, v) {
+  if (!TQ || TQ.locked) return;
+  if (v === J.ans) {
+    TQ.locked = true; btn.classList.add('correct');
+    const sl = $('#slot'); sl.textContent = v; sl.classList.add('ok');
+    sfx('ok'); const m = pick(okMsgs()); ttMsg(m, 'good'); say(m); starBurst(btn);
+    ttLater(() => { TQ.locked = false; ttNextStep(); }, 1200);
+  } else {
+    btn.classList.add('wrong'); btn.disabled = true; sfx('bad'); ttMsg(g('כמעט! נסי שוב', 'כמעט! נסה שוב'), 'bad');
+  }
+}
+function ttFinishLesson() {
+  const s = TT_ST[J.si]; ttStage(s).lesson = true; save(); sfx('win'); confetti();
+  TQ = null; J.view = 'result'; J.again = openLesson; ttHead('', ''); ttMsg('');
+  $('#tt-body').innerHTML = `<div class="result-card"><div class="ani result-buddy">${aniSVG(s.ani)}</div>
+    <h2>סיימת את השיעור!</h2><p class="rline">עכשיו ${g('תתרגלי', 'תתרגל')} את ${tableLabel(s)}, בלי שעון ועם רמזים.</p>
+    <div class="row"><button class="btn tbtn-c" data-tt="prac">✏️ לתרגול</button><button class="btn ghost" data-tt="again">🎬 לראות שוב</button></div></div>`;
+  say('סיימת את השיעור!');
+}
+
+/* ---- practice / fast recall / boss / daily ---- */
+function ttLimit(ans) { return 3000 + 700 * (String(ans).length - 1); }
+function ttStart(kind) {
+  ttStop(); ac();
+  const s = kind === 'daily' ? null : TT_ST[J.si], K = TT_KINDS[kind];
+  const q = TQ = { kind, s, n: K.n, n0: K.n, idx: 0, ok: 0, fast: 0, input: '', locked: false, hist: [], crown0: s ? ttCrown(s) : false };
+  if (kind === 'prac') q.queue = shuffle(ttFacts(s)).slice(0, 10);
+  else if (kind === 'speed') {
+    const rev = ttReview(s), own = ttPick(ttFacts(s), rev.length ? 10 : 15);
+    q.queue = shuffle(own.concat(rev.length ? ttPick(rev, 5) : []));
+  } else if (kind === 'daily') q.queue = ttPick(ttReview(null), 20);
+  else { q.hp = q.max = 8; q.hearts = 3; }
+  J.view = 'play';
+  ttColor(s || { c: '#ff9f43', cd: '#de7a12', soft: '#ffeedc' });
+  ttNext();
+}
+function ttNext() {
+  const q = TQ; ttMsg('');
+  if (q.kind === 'boss' ? (q.hp <= 0 || q.hearts <= 0) : q.idx >= q.n) return ttEnd();
+  let k;
+  if (q.kind === 'boss') {
+    const rev = ttReview(q.s), pool = Math.random() < .7 || !rev.length ? ttFacts(q.s) : rev;
+    k = ttPick(pool, 1, q.hist.slice(-3))[0];
+  } else k = q.queue[q.idx];
+  q.idx++; q.hist.push(k); q.k = k; q.input = ''; q.attempts = 0; q.locked = false;
+  const [x, y] = k.split('x').map(Number), flip = Math.random() < .5;
+  q.a = flip ? y : x; q.b = flip ? x : y; q.ans = x * y; q.t0 = Date.now(); q.limit = ttLimit(q.ans);
+  const done = TT_ST.filter(t => ttStage(t).prac), K = TT_KINDS[q.kind], ani = q.s ? q.s.ani : (done[done.length - 1] || TT_ST[0]).ani;
+  ttHead(K.t, q.kind === 'boss' ? '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts) : `${Math.min(q.idx, q.n)}/${q.n}`);
+  const top = q.kind === 'boss'
+    ? `<div class="boss"><div class="mon" id="mon">${monsterSVG(q.s.cd)}</div><div class="hp"><b>מפלצון ${tableLabel(q.s)}</b><div class="meter"><div id="hpbar" style="width:${100 * q.hp / q.max}%"></div></div></div></div>`
+    : `<div class="progress" style="margin-bottom:26px"><div class="bar" style="width:${100 * (q.idx - 1) / q.n}%"></div></div>`;
+  $('#tt-body').innerHTML = `${top}
+    <div class="prompt-card pop"><div class="ani card-buddy" id="tt-ani">${aniSVG(ani)}</div><button class="say" data-tt="qsay" aria-label="הקראה">🔊</button>
+      <div class="expr"><span>${q.a}</span><span class="op">×</span><span>${q.b}</span><span class="op">=</span>${SLOT}</div>
+      ${K.timed ? `<div class="tbar"><div style="animation-duration:${q.limit}ms"></div></div>` : ''}</div>${numpadHTML(false)}`;
+}
+function ttSlot() { const s = $('#slot'); if (!s) return; s.textContent = TQ.input || '?'; s.classList.toggle('typed', !!TQ.input); s.classList.remove('ok', 'bad'); }
+function ttReact(cls) { const b = $('#tt-ani'); if (!b) return; b.classList.remove('yay', 'sad'); void b.offsetWidth; b.classList.add(cls); }
+function ttKeyPress(k) {
+  const q = TQ; if (!q || q.locked || q.ans === undefined) return;
+  if (k === 'del') { q.input = q.input.slice(0, -1); ttSlot(); sfx('tap'); return; }
+  if (k === 'ok') return ttCheck();
+  if (!/^[0-9]$/.test(k) || q.input.length >= 3) return;
+  q.input = q.input === '0' ? k : q.input + k; ttSlot(); sfx('tap');
+  if (TT_KINDS[q.kind].timed && q.input.length >= String(q.ans).length) ttCheck();   // timed rounds: no need to press ✔
+}
+function ttCheck() {
+  const q = TQ; if (!q || q.locked || !q.input) return;
+  const ok = +q.input === q.ans, fast = ok && q.attempts === 0 && Date.now() - q.t0 <= q.limit, slot = $('#slot'), K = TT_KINDS[q.kind];
+  const counts = q.kind === 'boss' || q.idx <= q.n0;   // re-asked facts at the end don't change the score
+  q.locked = true;
+  const bar = $('.tbar div'); if (bar) bar.style.animationPlayState = 'paused';
+  if (q.attempts === 0) ttGrade(q.k, ok, fast);
+  if (ok) {
+    slot.classList.add('ok'); sfx('ok'); ttReact('yay'); starBurst(slot);
+    if (q.attempts === 0 && counts) { q.ok++; if (fast) q.fast++; }
+    if (q.kind === 'boss') {
+      if (fast) {
+        q.hp--; const m = $('#mon'); m.classList.remove('hit'); void m.offsetWidth; m.classList.add(q.hp <= 0 ? 'dead' : 'hit');
+        $('#hpbar').style.width = (100 * q.hp / q.max) + '%'; ttMsg(pick(['💥 פגיעה!', '⚡ בזק!', '💥 בום!']), 'good');
+      } else ttMsg('נכון! אבל רק תשובה מהירה פוגעת 💨', 'hint');
+    } else ttMsg(K.timed && fast ? pick(['⚡ בזק!', 'מהיר!', 'שליפה מושלמת!']) : K.timed ? 'נכון! בפעם הבאה מהר יותר 💨' : pick(okMsgs()), K.timed && !fast ? 'hint' : 'good');
+    return ttLater(ttNext, fast ? 700 : 1200);
+  }
+  slot.classList.add('bad'); sfx('bad'); ttReact('sad'); q.attempts++;
+  const card = $('.prompt-card'); if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  if (q.kind === 'prac' && q.attempts === 1) {
+    ttMsg(ttHint(q), 'hint');
+    return ttLater(() => { q.input = ''; ttSlot(); q.locked = false; }, 900);
+  }
+  slot.textContent = q.ans; slot.classList.remove('bad'); slot.classList.add('ok');
+  const full = `${q.a} × ${q.b} = ${q.ans}`;
+  ttMsg(`${g('זוכרת', 'זוכר')}? ${LT(full)}`, 'bad'); say(full);
+  if (q.kind === 'boss') {
+    q.hearts--; const m = $('#mon'); m.classList.remove('atk'); void m.offsetWidth; m.classList.add('atk');
+    ttHead(K.t, '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts));
+  } else if (q.n < q.n0 + 5) { q.queue.push(q.k); q.n++; }   // a missed fact comes back at the end of the round
+  ttLater(ttNext, 2300);
+}
+function ttEnd() {
+  const q = TQ, s = q.s, st = s ? ttStage(s) : null, D = ttData(), nextS = s ? TT_ST[TT_ST.indexOf(s) + 1] : null;
+  let title = '', line = '', extra = '', pass = false;
+  if (q.kind === 'prac') {
+    const need = Math.ceil(q.n0 * .8); pass = q.ok >= need;
+    line = `נכון בניסיון הראשון: <b>${q.ok}</b> מתוך <b>${q.n0}</b>`;
+    if (pass) {
+      const first = !st.prac; st.prac = true; title = 'עברת את התרגול!';
+      extra = first && nextS ? `<div class="reward">🎉 תחנה חדשה נפתחה: ${nextS.name}</div>` : `<div class="reward">⚡ עכשיו ${g('נסי', 'נסה')} שליפה מהירה וקרב בוס</div>`;
+    } else { title = 'עוד סיבוב קטן'; extra = `<div class="reward">כדי להתקדם צריך ${need} תשובות נכונות בניסיון הראשון</div>`; }
+  } else if (q.kind === 'speed') {
+    const need = Math.ceil(q.n0 * .8); pass = q.fast >= need;
+    line = `שליפות מהירות: <b>${q.fast}</b> מתוך <b>${q.n0}</b>`;
+    if (pass) { st.speed = true; title = '⚡ מהיר כמו ברק!'; }
+    else { title = 'כמעט! עוד קצת מהירות'; extra = `<div class="reward">צריך ${need} תשובות מהירות. כל סיבוב מקרב</div>`; }
+  } else if (q.kind === 'boss') {
+    pass = q.hp <= 0; line = `פגיעות: <b>${q.max - Math.max(0, q.hp)}</b> מתוך <b>${q.max}</b>`;
+    if (pass) { st.boss = true; title = 'ניצחת את המפלצון!'; }
+    else { title = 'המפלצון ברח הפעם'; extra = `<div class="reward">כל תשובה מהירה פוגעת בו. עוד ניסיון?</div>`; }
+  } else if (q.kind === 'daily') {
+    pass = true; const dl = D.daily;
+    if (dl.last !== today()) { dl.streak = dl.last === yesterday() ? dl.streak + 1 : 1; dl.last = today(); }
+    title = `🔥 רצף של ${dl.streak} ${dl.streak === 1 ? 'יום' : 'ימים'}!`;
+    line = `נכונות: <b>${q.ok}</b>, מתוכן מהירות: <b>${q.fast}</b>`;
+  } else {
+    pass = true; st.mem = true; title = 'מצאת את כל הזוגות!'; line = `ב-<b>${q.tries}</b> ניסיונות`;
+  }
+  if (s && !q.crown0 && ttCrown(s)) extra = `<div class="reward crown-new">👑 ${g('את יודעת', 'אתה יודע')} את ${tableLabel(s)} בעל פה!</div>` + extra;
+  save(); TT_T.forEach(clearTimeout); TT_T = []; TQ = null;
+  if (pass) { sfx('win'); confetti(); }
+  J.view = 'result'; J.again = q.kind === 'mem' ? ttMemory : () => ttStart(q.kind);
+  ttHead('', ''); ttMsg('');
+  const info = s ? ttChipsFor(s) + ttLegend() : `<p class="rline">במפת 100: <b>${ttMapCount()}</b> תרגילים בזהב</p>`;
+  $('#tt-body').innerHTML = `<div class="result-card"><div class="ani result-buddy">${aniSVG(s ? s.ani : 'owl')}</div>
+    <h2>${title}</h2><p class="rline">${line}</p>${extra}<div style="margin-top:14px">${info}</div>
+    <div class="row"><button class="btn tbtn-c" data-tt="again">🔁 עוד פעם</button><button class="btn ghost" data-tt="back">${s ? 'לתחנה' : 'למסע'}</button></div></div>`;
+  say(title);
+}
+
+/* ---- memory pairs ---- */
+function ttMemory() {
+  ttStop(); const s = TT_ST[J.si]; J.view = 'play'; ttColor(s);
+  const keys = ttPick(ttFacts(s), 6), cards = [];
+  keys.forEach((k, id) => {
+    const [x, y] = k.split('x').map(Number), [a, b] = Math.random() < .5 ? [x, y] : [y, x];
+    cards.push({ id, kind: 'q', t: `${a} × ${b}` }, { id, kind: 'a', t: String(x * y) });
+  });
+  TQ = { kind: 'mem', s, cards: shuffle(cards), open: [], matched: 0, tries: 0, locked: false, crown0: ttCrown(s) };
+  ttMsg(''); ttRenderMem();
+}
+function ttRenderMem() {
+  const q = TQ;
+  ttHead('🃏 זיכרון זוגות', `${q.matched}/6`);
+  $('#tt-body').innerHTML = `<div class="muted" style="text-align:center;margin-bottom:12px">${g('הפכי', 'הפוך')} שני קלפים: תרגיל והתשובה שלו</div>
+    <div class="mem-grid">${q.cards.map((c, i) => {
+      const up = c.done || q.open.includes(i);
+      return `<button class="mem${up ? ' up' : ''}${i === q.last ? ' flip' : ''}${c.done ? ' done' : ''}${c.kind === 'a' ? ' ans' : ''}" data-tt="flip" data-arg="${i}">${up ? c.t : '<span class="back">?</span>'}</button>`;
+    }).join('')}</div>`;
+}
+function ttFlip(i) {
+  const q = TQ; if (!q || q.kind !== 'mem' || q.locked) return;
+  const c = q.cards[i]; if (c.done || q.open.includes(i)) return;
+  sfx('tap'); q.open.push(i); q.last = i; ttRenderMem(); q.last = -1;
+  if (q.open.length < 2) return;
+  q.tries++; const [x, y] = q.open.map(j => q.cards[j]);
+  if (x.id === y.id && x.kind !== y.kind) {
+    x.done = y.done = true; q.open = []; q.matched++; sfx('ok'); ttMsg(pick(okMsgs()), 'good'); ttRenderMem();
+    if (q.matched === 6) ttLater(ttEnd, 800);
+  } else {
+    q.locked = true; sfx('bad');
+    ttLater(() => { q.open = []; q.locked = false; ttMsg(''); ttRenderMem(); }, 1000);
+  }
+}
+
+function ttAct(a, arg, el) {
+  ac();
+  switch (a) {
+    case 'station': sfx('tap'); return openStation(+arg);
+    case 'map': sfx('tap'); return openMap();
+    case 'daily': return ttStart('daily');
+    case 'lesson': sfx('tap'); return openLesson();
+    case 'prac': case 'speed': case 'boss': return ttStart(a);
+    case 'mem': return ttMemory();
+    case 'lnext': sfx('tap'); return ttNextStep();
+    case 'lsay': return say(J.steps[J.step].text, true);
+    case 'lans': return ttLessonAnswer(el, +arg);
+    case 'qsay': return TQ && TQ.a && say(`${TQ.a} × ${TQ.b}`, true);
+    case 'flip': return ttFlip(+arg);
+    case 'again': return J.again && J.again();
+    case 'back': return ttBack();
+  }
+}
+
 /* ==================================================
    Events
    ================================================== */
@@ -1520,11 +2172,10 @@ document.addEventListener('click', e => {
     P.name = nm; P.gender = el.dataset.gender; giveStarter(); save(); ac(); sfx('win'); confetti();
     return renderHome();
   }
+  if (el.dataset.tt) return ttAct(el.dataset.tt, el.dataset.arg, el);
   if (el.dataset.mode) return startMode(el.dataset.mode);
-  if (el.dataset.table) return startTable(el.dataset.table === 'mix' ? 'mix' : +el.dataset.table);
   if (el.dataset.setgrade) { document.querySelectorAll('#setup-grades .gbtn').forEach(b => b.classList.toggle('on', b === el)); sfx('tap'); return; }
-  if (el.hasAttribute('data-tables')) return startMode('times');
-  if (el.dataset.k !== undefined) return typeKey(el.dataset.k);
+  if (el.dataset.k !== undefined) return TQ && !$('#scr-tt').hidden ? ttKeyPress(el.dataset.k) : typeKey(el.dataset.k);
   if (el.dataset.opt !== undefined) return answerChoice(el, +el.dataset.opt);
   if (el.dataset.tf !== undefined) return answerTF(el, el.dataset.tf === '1');
   if (el.classList.contains('mcard')) return tapCard(el);
@@ -1536,6 +2187,7 @@ document.addEventListener('click', e => {
   if (el.hasAttribute('data-home')) return goHome();
   switch (el.id) {
     case 'g-back': return goHome();
+    case 'tt-back': sfx('tap'); return ttBack();
     case 'go-heroes': return renderHeroes();
     case 'go-parent': return openParent();
     case 'gate-go': return tryGate();
@@ -1550,6 +2202,7 @@ document.addEventListener('click', e => {
   }
 });
 function goHome() {
+  ttStop();
   if (R && R.timer) clearInterval(R.timer);
   R = null;
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -1558,6 +2211,12 @@ function goHome() {
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') {
     if (e.key === 'Enter' && e.target.id === 'gate-in') tryGate();
+    return;
+  }
+  if (TQ && TQ.ans !== undefined && !$('#scr-tt').hidden) {
+    if (/^[0-9]$/.test(e.key)) ttKeyPress(e.key);
+    else if (e.key === 'Backspace') ttKeyPress('del');
+    else if (e.key === 'Enter') ttKeyPress('ok');
     return;
   }
   if (!R || $('#scr-game').hidden) return;
