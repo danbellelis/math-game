@@ -423,6 +423,9 @@
   .mem.done { background: var(--green) !important; color: #fff !important; box-shadow: 0 5px 0 var(--green-d) !important; }
   @keyframes flipin { from { transform: rotateY(90deg); } to { transform: none; } }
   .crown-new { background: linear-gradient(160deg, #fff3b0, #ffd23f); font-size: 20px; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+  .tab { flex: 1; border: none; border-radius: 16px; padding: 12px; font-size: 19px; font-weight: 800; background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--line); }
+  .tab.on { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-d); }
 
   @media (max-width: 380px) { .key { height: 58px; } .tile { min-height: 118px; } .opt { min-height: 74px; } }
   @media (prefers-reduced-motion: reduce) {
@@ -1054,7 +1057,7 @@ const MODES = {
   match:   { t: 'התאמת זוגות',  e: '🃏', sym: '=',  cls: 't-pink',   c: ['--pink', '--pink-d'],     d: 'מוצאים זוגות' },
   missing: { t: 'המספר החסר',   e: '🧩', sym: '□',  cls: 't-orange', c: ['--orange', '--orange-d'], d: 'מי מתחבא?' },
   tf:      { t: 'נכון או לא?',  e: '⚡', sym: '✓',  cls: 't-teal',   c: ['--teal', '--teal-d'],     d: () => g('החליטי מהר', 'החלט מהר') },
-  times:   { t: 'מסע לוח הכפל', e: '🦉', sym: '×', cls: 't-green', c: ['--green', '--green-d'], d: 'לומדים עם חיות, עד הכתר 👑', minGrade: 2 },
+  times:   { t: 'מסע לוח הכפל', e: '🦉', sym: '×', cls: 't-green', c: ['--green', '--green-d'], d: 'כפל וחילוק עם חיות, עד הכתר 👑', minGrade: 2 },
   story:   { t: 'סיפורי חשבון', e: '📖', sym: '+',  cls: 't-yellow dark', c: ['--yellow', '--yellow-d'], d: 'שאלות מילוליות' },
   race:    { t: 'מרוץ נגד השעון', e: '⏱️', cls: 't-red', c: ['--red', '--red-d'] }
 };
@@ -1620,6 +1623,12 @@ const TT_ST = [
   { id: 's7',  tables: [7],     ani: 'dragon', name: 'גץ הדרקון',            c: '#1dd1a1', cd: '#0f9f7a', soft: '#d6f7ee' },
   { id: 's11', tables: [11],    ani: 'peng',   name: 'פיפ ופופ הפינגווינים', c: '#3fa7ff', cd: '#1f7fd1', soft: '#dff0ff', bonus: true }
 ];
+// division track: same animals and order, a station opens after its multiplication twin is practised
+const TT_DIV = TT_ST.filter(s => !s.bonus).map(s => Object.assign({}, s, { id: 'd' + s.id.slice(1), div: true, mul: s.id }));
+const TT_ALL = TT_ST.concat(TT_DIV);
+const ttS = id => TT_ALL.find(s => s.id === id);
+const ttTrack = s => s.div ? TT_DIV : TT_ST;
+let TT_TRACK = 'mul';
 const TT_LV = ['f-new', 'f-learn', 'f-fast', 'f-gold'];
 const TT_LV_NAME = ['עוד לא', 'בתרגול', 'מהיר', 'בעל פה'];
 const TT_KINDS = {
@@ -1630,32 +1639,46 @@ const TT_KINDS = {
 };
 const LT = s => `<span class="ltr">${s}</span>`;
 const ttKey = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
-const tableLabel = s => s.tables.length > 1 ? `לוח ${s.tables[0]} ולוח ${s.tables[1]}` : `לוח ${s.tables[0]}`;
+const tableLabel = s => s.div
+  ? (s.tables.length > 1 ? `חילוק ב-${s.tables[0]} וב-${s.tables[1]}` : `חילוק ב-${s.tables[0]}`)
+  : (s.tables.length > 1 ? `לוח ${s.tables[0]} ולוח ${s.tables[1]}` : `לוח ${s.tables[0]}`);
+// fact keys: "3x7" = 3 × 7 (one fact for both orders), "56/8" = 56 ÷ 8
+function ttParse(k) {
+  if (k.includes('/')) { const [a, b] = k.split('/').map(Number); return { a, b, op: '÷', ans: a / b, div: true }; }
+  const [a, b] = k.split('x').map(Number); return { a, b, op: '×', ans: a * b, div: false };
+}
+const ttFk = (s, [a, b]) => s.div ? a + '/' + b : ttKey(a, b);
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
 function ttData() { return P.tt || (P.tt = { f: {}, st: {}, daily: { last: '', streak: 0 } }); }
 function ttStage(s) { const D = ttData(); return D.st[s.id] || (D.st[s.id] = {}); }
-function ttFactList(s) {   // [a, b] pairs as the table reads: 7 × 1 ... 7 × 10, one per fact
+function ttFactList(s) {   // [a, b] pairs as the table reads: 7 × 1 ... 7 × 10 (or 7 ÷ 7 ... 70 ÷ 7), one per fact
+  if (s.div) return s.tables.flatMap(t => range(1, 10).map(k => [t * k, t]));
   const seen = new Set(), out = [];
   s.tables.forEach(t => range(1, 10).forEach(k => { const key = ttKey(t, k); if (!seen.has(key)) { seen.add(key); out.push([t, k]); } }));
   return out;
 }
-const ttFacts = s => ttFactList(s).map(([a, b]) => ttKey(a, b));
+const ttFacts = s => ttFactList(s).map(f => ttFk(s, f));
 function ttLevel(k) {
   const f = ttData().f[k];
   if (!f || !f.s) return 0;
   return f.b >= TT_GOLD ? 3 : f.b >= 1 ? 2 : 1;
 }
-const ttUnlocked = i => i === 0 || !!ttStage(TT_ST[i - 1]).prac || !!ttStage(TT_ST[i]).prac;
+function ttUnlocked(s) {
+  const list = ttTrack(s), i = list.indexOf(s);
+  const open = i === 0 || !!ttStage(list[i - 1]).prac || !!ttStage(s).prac;
+  return s.div ? open && !!ttStage(ttS(s.mul)).prac : open;
+}
 const ttCrown = s => ttFacts(s).every(k => ttLevel(k) === 3);
-function ttMapCount() { let n = 0; range(1, 10).forEach(r => range(1, 10).forEach(c => { if (ttLevel(ttKey(r, c)) === 3) n++; })); return n; }
+const ttMapKey = (div, r, c) => div ? (r * c) + '/' + r : ttKey(r, c);
+function ttMapCount(div) { let n = 0; range(1, 10).forEach(r => range(1, 10).forEach(c => { if (ttLevel(ttMapKey(div, r, c)) === 3) n++; })); return n; }
 function ttGrade(k, ok, fast) {
   const D = ttData(), f = D.f[k] || (D.f[k] = { b: 0, d: '', s: 0 }), t = today();
   f.s++;
   if (!ok) { f.b = 0; f.d = t; }
   else if (fast) { if (!f.d || f.d <= t) { f.b = Math.min(5, f.b + 1); f.d = addDays(TT_INT[f.b]); } }
   else if (!f.d || f.d < t) f.d = t;
-  const [a, b] = k.split('x').map(Number), tb = ALL_TABLES.includes(b) ? b : ALL_TABLES.includes(a) ? a : 0;
-  if (tb) record('mul' + tb, ok); else save();   // parents' heat map keeps working
+  const p = ttParse(k), tb = p.div ? p.b : ALL_TABLES.includes(p.b) ? p.b : p.a;
+  if (ALL_TABLES.includes(tb)) record((p.div ? 'div' : 'mul') + tb, ok); else save();   // parents' heat map keeps working
 }
 function ttWeight(k) {
   const f = ttData().f[k];
@@ -1672,9 +1695,9 @@ function ttPick(pool, n, avoid = []) {   // weighted by need, no repeats until t
   }
   return out;
 }
-function ttReview(except) {   // facts of stations already practised, minus the current station's
-  const own = new Set(except ? ttFacts(except) : []);
-  return [...new Set(TT_ST.filter(s => s !== except && ttStage(s).prac).flatMap(ttFacts))].filter(k => !own.has(k));
+function ttReview(except) {   // practised facts of the same track (all tracks for the daily), minus the current station's
+  const own = new Set(except ? ttFacts(except) : []), list = except ? ttTrack(except) : TT_ALL;
+  return [...new Set(list.filter(s => s !== except && ttStage(s).prac).flatMap(ttFacts))].filter(k => !own.has(k));
 }
 function ttMigrate() {   // tables that already had a crown in the old trainer start practised
   const D = ttData(); if (D.mig) return; D.mig = 1;
@@ -1770,7 +1793,7 @@ const V_EQ = (html, delay = 0) => `<div class="eq" style="animation-delay:${dela
 const V_SKIP = (t, n = 10) => `<div class="skip">${range(1, n).map(k => `<span style="--i:${k - 1}">${t * k}</span>`).join('')}</div>`;
 const V_HOPS = nums => `<div class="hops">${nums.map((v, i) => `<span style="--i:${i}">${v}</span>`).join('<i>→</i>')}</div>`;
 const V_FING = n => `<div class="fingers">${range(1, 10).map(k => `<i class="${k === n ? 'fold' : ''}"><b>${k}</b></i>`).join('')}</div>`;
-function ttChipsFor(s) { return `<div class="fchips">${ttFactList(s).map(([a, b]) => `<span class="fchip ${TT_LV[ttLevel(ttKey(a, b))]}">${a} × ${b}</span>`).join('')}</div>`; }
+function ttChipsFor(s) { return `<div class="fchips">${ttFactList(s).map(f => `<span class="fchip ${TT_LV[ttLevel(ttFk(s, f))]}">${f[0]} ${s.div ? '÷' : '×'} ${f[1]}</span>`).join('')}</div>`; }
 const ttLegend = () => `<div class="legend tt-legend">${TT_LV.map((c, i) => `<span><i class="${c}"></i>${TT_LV_NAME[i]}</span>`).join('')}</div>`;
 
 /* ---- lessons: text is shown and read aloud; ask = a question that must be answered to go on ---- */
@@ -1849,7 +1872,76 @@ const TT_LESSON = {
     { text: `כמה זה ${LT('11 × 8')}?`, ask: [11, 8] }
   ]
 };
+Object.assign(TT_LESSON, {
+  d1: () => [
+    { text: `חילוק זה לחלק שווה בשווה. יש 12 עוגיות ו-3 ילדים. כל ילד מקבל 4 עוגיות.`, vis: V_ARR(3, 4, '🍪') + V_EQ('12 ÷ 3 = 4', 1.4) },
+    { text: `הסוד הגדול: חילוק הוא כפל הפוך. אם ${LT('3 × 4 = 12')}, אז גם ${LT('12 ÷ 3 = 4')} וגם ${LT('12 ÷ 4 = 3')}. זו משפחה של ארבעה תרגילים.`,
+      vis: V_EQ('3 × 4 = 12') + V_EQ('4 × 3 = 12', .5) + V_EQ('12 ÷ 3 = 4', 1) + V_EQ('12 ÷ 4 = 3', 1.5) },
+    { text: `אז כשרואים ${LT('20 ÷ 4')}, שואלים: 4 כפול כמה זה 20? 5! ולכן ${LT('20 ÷ 4 = 5')}.`, vis: V_EQ('4 × <span class="hl">?</span> = 20') + V_EQ('20 ÷ 4 = <span class="hl">5</span>', 1.2) },
+    { text: `${g('נסי', 'נסה')}: 3 כפול כמה זה 15?`, ask: [15, 3, '÷'] },
+    { text: `חילוק ב-1: המספר נשאר אותו דבר. חילוק ב-10: מורידים את האפס מהסוף.`, vis: V_EQ('7 ÷ 1 = 7') + V_EQ('6<span class="hl">0</span> ÷ 10 = 6', .6) },
+    { text: `כמה זה ${LT('80 ÷ 10')}?`, ask: [80, 10, '÷'] }
+  ],
+  d2: () => [
+    { text: `חילוק ב-2 זה חצי. מחלקים בין שני ארנבים, וכל אחד מקבל חצי.`, vis: V_ARR(2, 7, '🥕') + V_EQ('14 ÷ 2 = 7', 1) },
+    { text: `כמה זה ${LT('16 ÷ 2')}? מה החצי של 16?`, ask: [16, 2, '÷'] },
+    { text: `אפשר גם לשאול בכפל: 2 כפול כמה זה 18? 9! אז ${LT('18 ÷ 2 = 9')}.`, vis: V_EQ('2 × 9 = 18') + V_EQ('18 ÷ 2 = 9', .6) },
+    { text: `כמה זה ${LT('12 ÷ 2')}?`, ask: [12, 2, '÷'] }
+  ],
+  d5: () => [
+    { text: `חילוק ב-5: קופצים בחמישיות עד שמגיעים למספר, וסופרים כמה קפיצות. עד 35 יש 7 קפיצות.`, vis: V_SKIP(5, 7) + V_EQ('35 ÷ 5 = 7', 2.6) },
+    { text: `כמה זה ${LT('40 ÷ 5')}?`, ask: [40, 5, '÷'] },
+    { text: `טריק: מחלקים ב-10 ומכפילים ב-2. ${LT('30 ÷ 10 = 3')}, ו-3 כפול 2 זה 6. אז ${LT('30 ÷ 5 = 6')}.`, vis: V_HOPS(['30 ÷ 10 = 3', '× 2', '30 ÷ 5 = 6']) },
+    { text: `כמה זה ${LT('20 ÷ 5')}?`, ask: [20, 5, '÷'] }
+  ],
+  d9: () => [
+    { text: `הטריק של בננוש: בחילוק ב-9 לוקחים את ספרת העשרות ומוסיפים 1. ${LT('54 ÷ 9')}: 5 ועוד 1, זה 6.`,
+      vis: V_EQ('<span class="hl">5</span>4 ÷ 9 = <span class="hl">5</span> + 1 = 6') },
+    { text: `כמה זה ${LT('63 ÷ 9')}?`, ask: [63, 9, '÷'] },
+    { text: `ובודקים בכפל: ${LT('9 × 7 = 63')}. נכון!`, vis: V_EQ('9 × 7 = 63') + V_EQ('63 ÷ 9 = 7', .6) },
+    { text: `כמה זה ${LT('36 ÷ 9')}?`, ask: [36, 9, '÷'] }
+  ],
+  d3: () => [
+    { text: `חילוק ב-3: שואלים 3 כפול כמה. ${LT('21 ÷ 3')}? 3 כפול 7 זה 21, אז התשובה 7.`, vis: V_ARR(3, 7, '🍃') + V_EQ('21 ÷ 3 = 7', 1.4) },
+    { text: `כמה זה ${LT('24 ÷ 3')}?`, ask: [24, 3, '÷'] },
+    { text: `אפשר גם לקפוץ בשלשות: 3, 6, 9, 12, 15, 18. שש קפיצות, אז ${LT('18 ÷ 3 = 6')}.`, vis: V_SKIP(3, 6) },
+    { text: `כמה זה ${LT('27 ÷ 3')}?`, ask: [27, 3, '÷'] }
+  ],
+  d4: () => [
+    { text: `חילוק ב-4 זה חצי של חצי. ${LT('28 ÷ 4')}: החצי של 28 הוא 14, והחצי של 14 הוא 7.`, vis: V_HOPS(['28', '14', '7']) + V_EQ('28 ÷ 4 = 7', 1.2) },
+    { text: `כמה זה ${LT('32 ÷ 4')}?`, ask: [32, 4, '÷'] },
+    { text: `ובודקים בכפל: ${LT('4 × 8 = 32')}. מושלם!`, vis: V_EQ('4 × 8 = 32') },
+    { text: `כמה זה ${LT('24 ÷ 4')}?`, ask: [24, 4, '÷'] }
+  ],
+  d6: () => [
+    { text: `חילוק ב-6: שואלים 6 כפול כמה. ${LT('24 ÷ 6')}? 6 כפול 4 זה 24, אז 4.`, vis: V_ARR(6, 4, '🔴') + V_EQ('24 ÷ 6 = 4', 2) },
+    { text: `כמה זה ${LT('42 ÷ 6')}? רמז: 6 כפול 7.`, ask: [42, 6, '÷'] },
+    { text: `משפחה שכדאי לזכור: ${LT('6 × 9 = 54')}, אז ${LT('54 ÷ 6 = 9')} וגם ${LT('54 ÷ 9 = 6')}.`, vis: V_EQ('6 × 9 = 54') + V_EQ('54 ÷ 6 = 9', .5) + V_EQ('54 ÷ 9 = 6', 1) },
+    { text: `כמה זה ${LT('48 ÷ 6')}?`, ask: [48, 6, '÷'] }
+  ],
+  d8: () => [
+    { text: `חילוק ב-8 זה חצי, חצי, חצי. ${LT('56 ÷ 8')}: 56, 28, 14, 7.`, vis: V_HOPS(['56', '28', '14', '7']) + V_EQ('56 ÷ 8 = 7', 1.6) },
+    { text: `כמה זה ${LT('64 ÷ 8')}?`, ask: [64, 8, '÷'] },
+    { text: `והשיר עובד גם הפוך: 5, 6, 7, 8. ${LT('56 ÷ 7 = 8')}!`, vis: V_EQ('<span class="hl">56</span> ÷ <span class="hl">7</span> = <span class="hl">8</span>') },
+    { text: `כמה זה ${LT('48 ÷ 8')}?`, ask: [48, 8, '÷'] }
+  ],
+  d7: () => [
+    { text: `חילוק ב-7, התחנה האחרונה. שואלים 7 כפול כמה. ${LT('49 ÷ 7')}? 7 כפול 7 זה 49, אז 7.`, vis: V_EQ('7 × 7 = 49') + V_EQ('49 ÷ 7 = 7', .6) },
+    { text: `כמה זה ${LT('63 ÷ 7')}?`, ask: [63, 7, '÷'] },
+    { text: `קופצים בשביעיות וסופרים: 7, 14, 21, 28, 35, 42. שש קפיצות, אז ${LT('42 ÷ 7 = 6')}.`, vis: V_SKIP(7, 6) },
+    { text: `כמה זה ${LT('56 ÷ 7')}?`, ask: [56, 7, '÷'] }
+  ]
+});
 function ttHint(q) {
+  if (q.op === '÷') {
+    const { a, b } = q, tips = {
+      1: 'חילוק ב-1: המספר נשאר אותו דבר', 10: 'מורידים את האפס מהסוף', 2: `מה החצי של ${a}?`,
+      4: `חצי של חצי: ${LT(`${a} → ${a / 2} → ?`)}`, 8: `חצי, חצי, חצי: ${LT(`${a} → ${a / 2} → ${a / 4} → ?`)}`,
+      9: 'ספרת העשרות ועוד 1', 5: `קופצים בחמישיות עד ${a} וסופרים קפיצות`
+    };
+    const dots = a <= 60 && b > 1 ? dotsHTML(b, a / b) : '';
+    return `טיפ: ${LT(`${b} × ? = ${a}`)}${tips[b] ? '. ' + tips[b] : ''}${dots}`;
+  }
   const { a, b } = q, own = q.s ? q.s.tables : [];
   const t = own.includes(a) ? a : own.includes(b) ? b : Math.max(a, b), o = t === a ? b : a;
   const tips = {
@@ -1882,39 +1974,43 @@ function ttColor(s) {
 }
 function ttBack() {
   if (J.view === 'journey') return goHome();
-  if (J.view === 'map' || J.view === 'station' || J.si === undefined) return openJourney();
-  return openStation(J.si);
+  if (J.view === 'map' || J.view === 'station' || !J.sid) return openJourney();
+  return openStation(J.sid);
 }
-function openJourney() {
+function openJourney(track) {
+  if (track) TT_TRACK = track;
   ac(); ttStop(); ttMigrate(); J = { view: 'journey' }; ttColor(null); ttMsg('');
+  const div = TT_TRACK === 'div', list = div ? TT_DIV : TT_ST;
   const D = ttData(), dl = D.daily, doneToday = dl.last === today();
   const streak = doneToday || dl.last === yesterday() ? dl.streak : 0;
-  const canDaily = TT_ST.some(s => ttStage(s).prac);
-  const nextI = TT_ST.findIndex((s, i) => ttUnlocked(i) && !ttStage(s).prac);
-  ttHead('מסע לוח הכפל', `🔥 ${streak}`);
+  const canDaily = TT_ALL.some(s => ttStage(s).prac);
+  const nextS = list.find(s => ttUnlocked(s) && !ttStage(s).prac);
+  ttHead(div ? 'מסע החילוק' : 'מסע לוח הכפל', `🔥 ${streak}`);
   $('#tt-body').innerHTML = `
+    <div class="tabs"><button class="tab${div ? '' : ' on'}" data-tt="track" data-arg="mul">✖️ כפל</button><button class="tab${div ? ' on' : ''}" data-tt="track" data-arg="div">➗ חילוק</button></div>
+    ${div ? `<div class="muted" style="text-align:center;margin:-4px 0 12px;font-size:15px">חילוק הוא כפל הפוך. כל תחנת חילוק נפתחת אחרי התרגול של אותו לוח בכפל.</div>` : ''}
     <button class="daily${doneToday ? ' done' : ''}" data-tt="daily" ${canDaily ? '' : 'disabled'}>
       <span class="big">${doneToday ? '✅' : '🔥'}</span>
       <span><b>${doneToday ? 'האתגר היומי הושלם!' : 'האתגר היומי'}</b><small>${!canDaily ? 'נפתח אחרי התרגול בתחנה הראשונה'
         : doneToday ? `רצף של ${streak} ${streak === 1 ? 'יום' : 'ימים'}. אפשר לשחק שוב` : '20 תרגילים מכל מה שלמדת. כל יום שומר על הרצף'}</small></span>
     </button>
-    <button class="btn ghost map-btn" data-tt="map">🗺️ מפת 100 התרגילים · <b>${ttMapCount()}</b> בזהב</button>
-    <div class="path">${TT_ST.map((s, i) => ttStopHTML(s, i, i === nextI)).join('')}</div>`;
+    <button class="btn ghost map-btn" data-tt="map">🗺️ ${div ? 'מפת החילוק' : 'מפת 100 התרגילים'} · <b>${ttMapCount(div)}</b> בזהב</button>
+    <div class="path">${list.map(s => ttStopHTML(s, s === nextS)).join('')}</div>`;
   show('scr-tt');
 }
-function ttStopHTML(s, i, isNext) {
-  const open = ttUnlocked(i), st = ttStage(s), crown = ttCrown(s), facts = ttFacts(s), gold = facts.filter(k => ttLevel(k) === 3).length;
-  const sub = !open ? '🔒 נפתח אחרי התחנה הקודמת' : crown ? `👑 ${g('יודעת', 'יודע')} בעל פה!` : `${gold} מתוך ${facts.length} בזהב`;
+function ttStopHTML(s, isNext) {
+  const open = ttUnlocked(s), st = ttStage(s), crown = ttCrown(s), facts = ttFacts(s), gold = facts.filter(k => ttLevel(k) === 3).length;
+  const sub = !open ? (s.div && !ttStage(ttS(s.mul)).prac ? `🔒 נפתח אחרי ${tableLabel(ttS(s.mul))} בכפל` : '🔒 נפתח אחרי התחנה הקודמת') : crown ? `👑 ${g('יודעת', 'יודע')} בעל פה!` : `${gold} מתוך ${facts.length} בזהב`;
   const pips = ['lesson', 'prac', 'speed', 'boss'].map(k => `<i class="${st[k] ? 'on' : ''}"></i>`).join('');
-  return `<button class="stop${open ? '' : ' locked'}${isNext ? ' next' : ''}" style="--tc:${s.c};--tcd:${s.cd}" data-tt="station" data-arg="${i}" ${open ? '' : 'disabled'}>
+  return `<button class="stop${open ? '' : ' locked'}${isNext ? ' next' : ''}" style="--tc:${s.c};--tcd:${s.cd}" data-tt="station" data-arg="${s.id}" ${open ? '' : 'disabled'}>
     ${crown ? '<span class="crown">👑</span>' : ''}<span class="ani">${aniSVG(s.ani)}</span>
     <span><b>${tableLabel(s)}${s.bonus ? ' <span class="bonus">בונוס</span>' : ''}</b><small>${s.name}</small><small>${sub}</small><span class="pips">${pips}</span></span></button>`;
 }
-function openStation(i) {
-  ttStop(); const s = TT_ST[i], st = ttStage(s); J = { view: 'station', si: i }; ttColor(s); ttMsg('');
+function openStation(id) {
+  ttStop(); const s = ttS(id), st = ttStage(s); J = { view: 'station', sid: id }; ttColor(s); ttMsg('');
   ttHead(tableLabel(s), ttCrown(s) ? '👑' : '');
   const act = (k, e, t, d, on, done, wide) => `<button class="act${done ? ' done' : ''}${wide ? ' wide' : ''}" data-tt="${k}" ${on ? '' : 'disabled'}><span class="ti">${e}</span><span><b>${t}</b><br><small>${d}</small></span></button>`;
-  const intro = !st.lesson ? `${g('התחילי', 'התחל')} בשיעור קצר, ואחריו תרגול.` : !st.prac ? 'עכשיו לתרגול. 8 נכונות מתוך 10 פותחות את התחנה הבאה.'
+  const intro = s.div && !st.lesson ? `חילוק הוא כפל הפוך. ${g('התחילי', 'התחל')} בשיעור, ואחריו תרגול.` : !st.lesson ? `${g('התחילי', 'התחל')} בשיעור קצר, ואחריו תרגול.` : !st.prac ? 'עכשיו לתרגול. 8 נכונות מתוך 10 פותחות את התחנה הבאה.'
     : ttCrown(s) ? `${g('את יודעת', 'אתה יודע')} את כל הלוח בעל פה. ${g('תחזרי', 'תחזור')} לפעמים כדי לא לשכוח!` : 'כדי לקבל כתר 👑 כל התרגילים צריכים להגיע לזהב: תשובה מהירה ונכונה בכמה ימים שונים.';
   $('#tt-body').innerHTML = `
     <div class="st-hero"><div class="ani">${aniSVG(s.ani)}</div><h2>${s.name}</h2><p>${intro}</p></div>
@@ -1930,31 +2026,33 @@ function openStation(i) {
 }
 function openMap() {
   ttStop(); J = { view: 'map' }; ttColor(null); ttMsg('');
-  ttHead('🗺️ מפת 100 התרגילים', `👑 ${ttMapCount()}/100`);
-  let rows = `<tr><th>×</th>${range(1, 10).map(c => `<th>${c}</th>`).join('')}</tr>`;
+  const div = TT_TRACK === 'div';
+  ttHead(div ? '🗺️ מפת החילוק' : '🗺️ מפת 100 התרגילים', `👑 ${ttMapCount(div)}/100`);
+  let rows = `<tr><th>${div ? '÷' : '×'}</th>${range(1, 10).map(c => `<th>${c}</th>`).join('')}</tr>`;
   range(1, 10).forEach(r => {
-    rows += `<tr><th>${r}</th>${range(1, 10).map(c => { const lv = ttLevel(ttKey(r, c)); return `<td class="${TT_LV[lv]}">${lv === 3 ? r * c : ''}</td>`; }).join('')}</tr>`;
+    rows += `<tr><th>${r}</th>${range(1, 10).map(c => { const lv = ttLevel(ttMapKey(div, r, c)); return `<td class="${TT_LV[lv]}">${lv === 3 ? r * c : ''}</td>`; }).join('')}</tr>`;
   });
+  const how = div ? 'בכל שורה מחלקים במספר של השורה, והעמודה היא התשובה. כשהתרגיל בזהב, נחשף המספר שמחלקים.' : 'כל משבצת היא תרגיל. המספר נחשף כשהתרגיל מגיע לזהב.';
   $('#tt-body').innerHTML = `<div class="panel"><div class="heat-wrap"><table class="map100">${rows}</table></div>${ttLegend()}
-    <div class="muted" style="text-align:center;font-size:15px;margin-top:10px;line-height:1.5">כל משבצת היא תרגיל. המספר נחשף כשהתרגיל מגיע לזהב: ${g('ענית', 'ענית')} עליו מהר ונכון בכמה ימים שונים. המטרה: כל המפה בזהב!</div></div>`;
+    <div class="muted" style="text-align:center;font-size:15px;margin-top:10px;line-height:1.5">${how} זהב = ${g('ענית', 'ענית')} מהר ונכון בכמה ימים שונים. המטרה: כל המפה בזהב!</div></div>`;
   show('scr-tt');
 }
 
 /* ---- lesson player ---- */
 function openLesson() {
-  ttStop(); const s = TT_ST[J.si];
+  ttStop(); const s = ttS(J.sid);
   J.view = 'lesson'; J.steps = TT_LESSON[s.id](); J.step = 0; TQ = { lesson: true };
   ttRenderStep();
 }
 function ttRenderStep() {
-  const s = TT_ST[J.si], st = J.steps[J.step], last = J.step === J.steps.length - 1;
+  const s = ttS(J.sid), st = J.steps[J.step], last = J.step === J.steps.length - 1;
   ttHead(`🎬 ${s.name}`, `${J.step + 1}/${J.steps.length}`); ttMsg('');
   const vis = typeof st.vis === 'function' ? st.vis() : (st.vis || '');
   let ctl;
   if (st.ask) {
-    const [a, b] = st.ask; J.ans = a * b;
-    const opts = shuffle([J.ans, ...distractors(intProblem(a, b, '×', 'mul'))]);
-    ctl = `<div class="l-q"><div class="eq">${a} × ${b} = <span class="slot" id="slot">?</span></div>
+    const [a, b, op = '×'] = st.ask; J.ans = op === '÷' ? a / b : a * b;
+    const opts = shuffle([J.ans, ...distractors(intProblem(a, b, op, op === '÷' ? 'div' : 'mul'))]);
+    ctl = `<div class="l-q"><div class="eq">${a} ${op} ${b} = <span class="slot" id="slot">?</span></div>
       <div class="options">${opts.map((o, i) => `<button class="opt o${i}" data-tt="lans" data-arg="${o}">${o}</button>`).join('')}</div></div>`;
   } else {
     ctl = `<div class="row" style="margin-top:0"><button class="btn ghost small" data-tt="lsay">🔊 שוב</button>
@@ -1977,7 +2075,7 @@ function ttLessonAnswer(btn, v) {
   }
 }
 function ttFinishLesson() {
-  const s = TT_ST[J.si]; ttStage(s).lesson = true; save(); sfx('win'); confetti();
+  const s = ttS(J.sid); ttStage(s).lesson = true; save(); sfx('win'); confetti();
   TQ = null; J.view = 'result'; J.again = openLesson; ttHead('', ''); ttMsg('');
   $('#tt-body').innerHTML = `<div class="result-card"><div class="ani result-buddy">${aniSVG(s.ani)}</div>
     <h2>סיימת את השיעור!</h2><p class="rline">עכשיו ${g('תתרגלי', 'תתרגל')} את ${tableLabel(s)}, בלי שעון ועם רמזים.</p>
@@ -1989,7 +2087,7 @@ function ttFinishLesson() {
 function ttLimit(ans) { return 3000 + 700 * (String(ans).length - 1); }
 function ttStart(kind) {
   ttStop(); ac();
-  const s = kind === 'daily' ? null : TT_ST[J.si], K = TT_KINDS[kind];
+  const s = kind === 'daily' ? null : ttS(J.sid), K = TT_KINDS[kind];
   const q = TQ = { kind, s, n: K.n, n0: K.n, idx: 0, ok: 0, fast: 0, input: '', locked: false, hist: [], crown0: s ? ttCrown(s) : false };
   if (kind === 'prac') q.queue = shuffle(ttFacts(s)).slice(0, 10);
   else if (kind === 'speed') {
@@ -2010,16 +2108,16 @@ function ttNext() {
     k = ttPick(pool, 1, q.hist.slice(-3))[0];
   } else k = q.queue[q.idx];
   q.idx++; q.hist.push(k); q.k = k; q.input = ''; q.attempts = 0; q.locked = false;
-  const [x, y] = k.split('x').map(Number), flip = Math.random() < .5;
-  q.a = flip ? y : x; q.b = flip ? x : y; q.ans = x * y; q.t0 = Date.now(); q.limit = ttLimit(q.ans);
-  const done = TT_ST.filter(t => ttStage(t).prac), K = TT_KINDS[q.kind], ani = q.s ? q.s.ani : (done[done.length - 1] || TT_ST[0]).ani;
+  const f = ttParse(k), flip = !f.div && Math.random() < .5;
+  q.a = flip ? f.b : f.a; q.b = flip ? f.a : f.b; q.op = f.op; q.ans = f.ans; q.t0 = Date.now(); q.limit = ttLimit(q.ans);
+  const done = TT_ALL.filter(t => ttStage(t).prac), K = TT_KINDS[q.kind], ani = q.s ? q.s.ani : (done[done.length - 1] || TT_ST[0]).ani;
   ttHead(K.t, q.kind === 'boss' ? '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts) : `${Math.min(q.idx, q.n)}/${q.n}`);
   const top = q.kind === 'boss'
     ? `<div class="boss"><div class="mon" id="mon">${monsterSVG(q.s.cd)}</div><div class="hp"><b>מפלצון ${tableLabel(q.s)}</b><div class="meter"><div id="hpbar" style="width:${100 * q.hp / q.max}%"></div></div></div></div>`
     : `<div class="progress" style="margin-bottom:26px"><div class="bar" style="width:${100 * (q.idx - 1) / q.n}%"></div></div>`;
   $('#tt-body').innerHTML = `${top}
     <div class="prompt-card pop"><div class="ani card-buddy" id="tt-ani">${aniSVG(ani)}</div><button class="say" data-tt="qsay" aria-label="הקראה">🔊</button>
-      <div class="expr"><span>${q.a}</span><span class="op">×</span><span>${q.b}</span><span class="op">=</span>${SLOT}</div>
+      <div class="expr"><span>${q.a}</span><span class="op">${q.op}</span><span>${q.b}</span><span class="op">=</span>${SLOT}</div>
       ${K.timed ? `<div class="tbar"><div style="animation-duration:${q.limit}ms"></div></div>` : ''}</div>${numpadHTML(false)}`;
 }
 function ttSlot() { const s = $('#slot'); if (!s) return; s.textContent = TQ.input || '?'; s.classList.toggle('typed', !!TQ.input); s.classList.remove('ok', 'bad'); }
@@ -2057,7 +2155,7 @@ function ttCheck() {
     return ttLater(() => { q.input = ''; ttSlot(); q.locked = false; }, 900);
   }
   slot.textContent = q.ans; slot.classList.remove('bad'); slot.classList.add('ok');
-  const full = `${q.a} × ${q.b} = ${q.ans}`;
+  const full = `${q.a} ${q.op} ${q.b} = ${q.ans}`;
   ttMsg(`${g('זוכרת', 'זוכר')}? ${LT(full)}`, 'bad'); say(full);
   if (q.kind === 'boss') {
     q.hearts--; const m = $('#mon'); m.classList.remove('atk'); void m.offsetWidth; m.classList.add('atk');
@@ -2066,7 +2164,7 @@ function ttCheck() {
   ttLater(ttNext, 2300);
 }
 function ttEnd() {
-  const q = TQ, s = q.s, st = s ? ttStage(s) : null, D = ttData(), nextS = s ? TT_ST[TT_ST.indexOf(s) + 1] : null;
+  const q = TQ, s = q.s, st = s ? ttStage(s) : null, D = ttData(), nextS = s ? ttTrack(s)[ttTrack(s).indexOf(s) + 1] : null;
   let title = '', line = '', extra = '', pass = false;
   if (q.kind === 'prac') {
     const need = Math.ceil(q.n0 * .8); pass = q.ok >= need;
@@ -2097,7 +2195,7 @@ function ttEnd() {
   if (pass) { sfx('win'); confetti(); }
   J.view = 'result'; J.again = q.kind === 'mem' ? ttMemory : () => ttStart(q.kind);
   ttHead('', ''); ttMsg('');
-  const info = s ? ttChipsFor(s) + ttLegend() : `<p class="rline">במפת 100: <b>${ttMapCount()}</b> תרגילים בזהב</p>`;
+  const info = s ? ttChipsFor(s) + ttLegend() : `<p class="rline">בזהב: <b>${ttMapCount(false)}</b> בכפל, <b>${ttMapCount(true)}</b> בחילוק</p>`;
   $('#tt-body').innerHTML = `<div class="result-card"><div class="ani result-buddy">${aniSVG(s ? s.ani : 'owl')}</div>
     <h2>${title}</h2><p class="rline">${line}</p>${extra}<div style="margin-top:14px">${info}</div>
     <div class="row"><button class="btn tbtn-c" data-tt="again">🔁 עוד פעם</button><button class="btn ghost" data-tt="back">${s ? 'לתחנה' : 'למסע'}</button></div></div>`;
@@ -2106,11 +2204,11 @@ function ttEnd() {
 
 /* ---- memory pairs ---- */
 function ttMemory() {
-  ttStop(); const s = TT_ST[J.si]; J.view = 'play'; ttColor(s);
+  ttStop(); const s = ttS(J.sid); J.view = 'play'; ttColor(s);
   const keys = ttPick(ttFacts(s), 6), cards = [];
   keys.forEach((k, id) => {
-    const [x, y] = k.split('x').map(Number), [a, b] = Math.random() < .5 ? [x, y] : [y, x];
-    cards.push({ id, kind: 'q', t: `${a} × ${b}` }, { id, kind: 'a', t: String(x * y) });
+    const f = ttParse(k), [a, b] = !f.div && Math.random() < .5 ? [f.b, f.a] : [f.a, f.b];
+    cards.push({ id, kind: 'q', t: `${a} ${f.op} ${b}` }, { id, kind: 'a', t: String(f.ans) });
   });
   TQ = { kind: 'mem', s, cards: shuffle(cards), open: [], matched: 0, tries: 0, locked: false, crown0: ttCrown(s) };
   ttMsg(''); ttRenderMem();
@@ -2142,7 +2240,8 @@ function ttFlip(i) {
 function ttAct(a, arg, el) {
   ac();
   switch (a) {
-    case 'station': sfx('tap'); return openStation(+arg);
+    case 'station': sfx('tap'); return openStation(arg);
+    case 'track': sfx('tap'); return openJourney(arg);
     case 'map': sfx('tap'); return openMap();
     case 'daily': return ttStart('daily');
     case 'lesson': sfx('tap'); return openLesson();
@@ -2151,7 +2250,7 @@ function ttAct(a, arg, el) {
     case 'lnext': sfx('tap'); return ttNextStep();
     case 'lsay': return say(J.steps[J.step].text, true);
     case 'lans': return ttLessonAnswer(el, +arg);
-    case 'qsay': return TQ && TQ.a && say(`${TQ.a} × ${TQ.b}`, true);
+    case 'qsay': return TQ && TQ.a && say(`${TQ.a} ${TQ.op} ${TQ.b}`, true);
     case 'flip': return ttFlip(+arg);
     case 'again': return J.again && J.again();
     case 'back': return ttBack();
