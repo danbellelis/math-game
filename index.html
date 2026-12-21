@@ -575,7 +575,7 @@ const DEF = () => ({
   heroes: { owned: {}, skin: {}, buddy: '' },
   streak: { last: '', count: 0 }, stats: {}, days: {}, best: {}, tt: { f: {}, st: {}, daily: { last: '', streak: 0 } },
   settings: { grade: 0, add: true, sub: true, mul: true, div: true, big: false, frac: false, dec: false, pct: false,
-              range: 1000, tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], perRound: 10, voice: true, sound: true }
+              range: 1000, tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], perRound: 10, ttTime: 3, voice: true, sound: true }
 });
 /* Grade presets (roughly the Israeli curriculum). Picking a grade overwrites the topics; parents can still fine-tune them. */
 const TOPICS = ['add', 'sub', 'mul', 'div', 'big', 'frac', 'dec', 'pct'];
@@ -1576,6 +1576,8 @@ function renderParent() {
       <div class="muted" style="font-size:14px;margin:-4px 0 8px">בחירת כיתה מגדירה מחדש את הנושאים והטווח שלמטה. אחרי זה אפשר לשנות אותם ידנית.</div>
       <div class="set-row">נושאים בתרגול<div class="checks">${ops.map(o => `<label><input type="checkbox" data-op="${o}" ${s[o] ? 'checked' : ''}>${opName[o]}</label>`).join('')}</div></div>
       <div class="set-row">טווח חיבור וחיסור<select id="s-range">${[20, 100, 1000, 10000, 100000, 1000000].map(v => `<option value="${v}" ${s.range === v ? 'selected' : ''}>עד ${v.toLocaleString('en-US')}</option>`).join('')}</select></div>
+      <div class="set-row">זמן לתשובה במסע לוח הכפל<select id="s-tttime">${[2, 3, 4, 5, 7, 10].map(v => `<option value="${v}" ${(s.ttTime || 3) === v ? 'selected' : ''}>${v} שניות${v === 3 ? ' (רגיל)' : ''}</option>`).join('')}</select></div>
+      <div class="muted" style="font-size:14px;margin:-4px 0 8px">רק תשובה בתוך הזמן הזה נחשבת שליפה מהירה ומקדמת את התרגיל לזהב. לתשובה עם שתי ספרות או יותר נוספת עוד 0.7 שנייה לכל ספרה.</div>
       <div class="set-row">תרגילים בסיבוב<select id="s-per">${[5, 8, 10, 15, 20].map(v => `<option value="${v}" ${s.perRound === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="set-row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-voice" ${s.voice ? 'checked' : ''}>הקראה בקול של הודעות</label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-sound" ${s.sound ? 'checked' : ''}>צלילים</label></div>
@@ -1595,6 +1597,7 @@ document.addEventListener('change', e => {
   else if (t.id === 's-grade') { applyGrade(+t.value); save(); renderParent(); toast(`התרגילים הותאמו ל${gradeLabel(+t.value)}`); return; }
   else if (t.id === 's-range') s.range = +t.value;
   else if (t.id === 's-per') s.perRound = +t.value;
+  else if (t.id === 's-tttime') s.ttTime = +t.value;
   else if (t.id === 's-voice') s.voice = t.checked;
   else if (t.id === 's-sound') s.sound = t.checked;
   else return;
@@ -2017,7 +2020,7 @@ function openStation(id) {
     <div class="acts">
       ${act('lesson', '🎬', 'שיעור', 'הסבר עם ' + s.name.split(' ')[0], true, st.lesson, false)}
       ${act('prac', '✏️', 'תרגול', 'בלי שעון, עם רמזים', st.lesson || st.prac, st.prac, false)}
-      ${act('speed', '⚡', 'שליפה מהירה', 'תשובה בתוך 3 שניות', st.prac, st.speed, false)}
+      ${act('speed', '⚡', 'שליפה מהירה', `תשובה בתוך ${P.settings.ttTime || 3} שניות`, st.prac, st.speed, false)}
       ${act('boss', '👾', 'קרב בוס', 'רק תשובה מהירה פוגעת', st.prac, st.boss, false)}
       ${act('mem', '🃏', 'זיכרון זוגות', 'תרגיל ותשובה', st.lesson || st.prac, st.mem, true)}
     </div>
@@ -2084,7 +2087,7 @@ function ttFinishLesson() {
 }
 
 /* ---- practice / fast recall / boss / daily ---- */
-function ttLimit(ans) { return 3000 + 700 * (String(ans).length - 1); }
+function ttLimit(ans) { return (P.settings.ttTime || 3) * 1000 + 700 * (String(ans).length - 1); }   // parents set the base in settings
 function ttStart(kind) {
   ttStop(); ac();
   const s = kind === 'daily' ? null : ttS(J.sid), K = TT_KINDS[kind];
