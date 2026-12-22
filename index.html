@@ -432,6 +432,51 @@
   .tab { flex: 1; border: none; border-radius: 16px; padding: 12px; font-size: 19px; font-weight: 800; background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--line); }
   .tab.on { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-d); }
 
+  /* ---------- fraction journey ---------- */
+  #scr-fr { --tc: var(--pink); --tcd: var(--pink-d); --tsoft: #ffe3f0; }
+  .fr-intro { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 24px; padding: 10px 14px; box-shadow: 0 5px 0 var(--line); margin-bottom: 14px; }
+  .fr-intro .ani { width: 74px; height: 74px; flex: none; animation: bounce 2.2s ease-in-out infinite; }
+  .fr-intro p { margin: 0; font-weight: 700; line-height: 1.5; font-size: 16px; }
+  .gr-tag { display: inline-block; background: var(--tsoft, #f4eee4); color: var(--tcd); border-radius: 999px; padding: 0 8px; font-size: 13px; vertical-align: middle; }
+  .stop .ani svg.pz { width: 100%; height: 100%; }
+  .pz, .choc { display: block; max-width: 100%; height: auto; }
+  .pz.tap, .choc.tap { touch-action: manipulation; }
+  .fr-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; direction: ltr; }
+  .fr-row .op, .fr-eq .op { font-size: 34px; font-weight: 800; color: var(--tcd); }
+  .fr-eq { font-size: clamp(26px, 7.5vw, 38px); font-weight: 800; direction: ltr; line-height: 1.5; text-align: center; }
+  .big-fr { font-size: 64px; font-weight: 800; color: var(--tcd); direction: ltr; }
+  .fr .whole, .whole { font-weight: 800; }
+  .mxd { display: inline-flex; align-items: center; gap: .08em; direction: ltr; }
+  .fr-label { display: flex; align-items: center; gap: 16px; }
+  .fr-label div { display: flex; flex-direction: column; gap: 22px; font-size: 18px; color: var(--muted); text-align: right; }
+  .pz-l { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 26px; font-weight: 800; }
+  .ck-groups { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 420px; }
+  .ck { background: #fff7ea; border: 2px dashed #e7cfa8; border-radius: 14px; padding: 4px 6px; font-size: 22px; letter-spacing: -4px; opacity: .55; }
+  .ck.on { opacity: 1; background: var(--tsoft); border: 2px solid var(--tc); }
+  .croc { font-size: 54px; transform: scaleX(-1); }
+  .fr-card { padding-top: 54px; }
+  .fr-q { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .fr-vis { display: flex; justify-content: center; margin-bottom: 6px; }
+  .fr-vis:empty { display: none; }
+  .fr-expr .fr { font-size: .62em; }
+  .fr-expr.rtl { direction: rtl; }
+  .fr-expr .fr .slot { min-width: 1.2em; height: 1.15em; font-size: 1em; border-radius: 10px; }
+  .fin { font-size: .62em; gap: 4px; }
+  .fin .fslot { min-width: 1.4em; padding: 0 .15em; border-radius: 10px; background: #f4eee4; color: var(--muted); cursor: pointer; border: 3px solid transparent; line-height: 1.15; }
+  .fin .fslot:first-child { border-bottom: 3px solid currentColor; }
+  .fin .fslot.on { border-color: var(--tc); background: #fff; }
+  .fin .fslot.typed { color: var(--ink); }
+  .fin .fslot.ok { background: #d3f9d8; color: var(--green-d); }
+  .fin .fslot.bad { background: #ffe1e2; color: var(--red-d); }
+  .fr-opts .opt { font-size: clamp(28px, 8vw, 38px); }
+  .fr-opts .opt .fr { font-size: .7em; }
+  .fr-opts .opt { direction: ltr; unicode-bidi: isolate; }
+  .options.fr-opts.cmp { grid-template-columns: repeat(3, 1fr); }
+  .options.fr-opts.three .opt:last-child { grid-column: span 2; }
+  .fr-tip { text-align: center; font-size: 14px; margin: 10px 0 0; }
+  .fr-eq.rtl { direction: rtl; }
+  .fr-rem { font-size: 22px; font-weight: 800; color: var(--tcd); }
+
   @media (max-width: 380px) { .key { height: 58px; } .tile { min-height: 118px; } .opt { min-height: 74px; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -563,6 +608,17 @@
     </div>
     <div id="tt-body"></div>
     <div class="feedback" id="tt-msg"></div>
+  </section>
+
+  <!-- ========== FRACTION JOURNEY ========== -->
+  <section class="screen" id="scr-fr" hidden>
+    <div class="top">
+      <button class="icon-btn" id="fr-back" aria-label="חזרה">→</button>
+      <b class="tt-title" id="fr-title"></b>
+      <span class="chip" id="fr-chip"></span>
+    </div>
+    <div id="fr-body"></div>
+    <div class="feedback" id="fr-msg"></div>
   </section>
 </div>
 
@@ -1088,6 +1144,7 @@ const MODES = {
   missing: { t: 'המספר החסר',   e: '🧩', sym: '□',  cls: 't-orange', c: ['--orange', '--orange-d'], d: 'מי מתחבא?' },
   tf:      { t: 'נכון או לא?',  e: '⚡', sym: '✓',  cls: 't-teal',   c: ['--teal', '--teal-d'],     d: () => g('החליטי מהר', 'החלט מהר') },
   times:   { t: 'מסע לוח הכפל', e: '🦉', sym: '×', cls: 't-green', c: ['--green', '--green-d'], d: 'כפל וחילוק עם חיות, עד הכתר 👑', minGrade: 2 },
+  fracj:   { t: 'מסע השברים', e: '🍕', sym: '½', cls: 't-pink', c: ['--pink', '--pink-d'], d: 'פיצות, שוקולד ושברים, עד הכתר 👑', minGrade: 2 },
   story:   { t: 'סיפורי חשבון', e: '📖', sym: '+',  cls: 't-yellow dark', c: ['--yellow', '--yellow-d'], d: 'שאלות מילוליות' },
   race:    { t: 'מרוץ נגד השעון', e: '⏱️', cls: 't-red', c: ['--red', '--red-d'] }
 };
@@ -1123,6 +1180,7 @@ let R = null;
 function later(fn, ms) { const r = R; setTimeout(() => { if (R === r && R) fn(); }, ms); }
 function startMode(mode, table) {
   if (mode === 'times') return openJourney();
+  if (mode === 'fracj') return openFJ();
   ac();
   if (R && R.timer) clearInterval(R.timer);
   R = { mode, idx: 0, total: P.settings.perRound, correct: 0, answered: 0, stars: 0, t0: Date.now(), combo: 0, bestCombo: 0,
@@ -2291,6 +2349,542 @@ function ttAct(a, arg, el) {
 }
 
 /* ==================================================
+   Fraction journey (מסע השברים): 12 stations from "what is a half" (grade 2) to dividing fractions (grade 6).
+   A guide (דובי השף, an original chef bear) explains with pizzas and chocolate bars.
+   Each station: lesson -> untimed practice with picture hints -> timed challenge -> boss.
+   A station is crowned after winning a timed round (challenge or boss) on 3 different days.
+   No stars or boxes inside the journey, like the times-table journey.
+   ================================================== */
+DEN_HE[7] = ['שביעית', 'שביעיות', 'f']; DEN_HE[9] = ['תשיעית', 'תשיעיות', 'f'];
+const FR_COL = [['#ff6fae', '#d94b8a', '#ffe3f0'], ['#ff9f43', '#de7a12', '#ffeedc'], ['#3fa7ff', '#1f7fd1', '#dff0ff'], ['#2ecc71', '#1f9d55', '#dcf7e8'],
+  ['#8e5cf7', '#6237c9', '#ece3ff'], ['#1dd1a1', '#0f9f7a', '#d6f7ee'], ['#ff5a5f', '#d63c41', '#ffe1e2'], ['#c68a4a', '#8d5524', '#f6e7d4']];
+// id, grade, name, short line, the picture on the station (pizza d/n)
+const FR_ST = [
+  ['f1', 2, 'חצי ורבע', 'חותכים פיצה לחלקים שווים', 2, 1],
+  ['f2', 3, 'שליש, רבע, חמישית', 'שברי יחידה, ומי גדול יותר', 3, 1],
+  ['f3', 3, 'כמה חלקים לקחנו?', 'שברים כמו שלושה רבעים', 4, 3],
+  ['f4', 4, 'שבר מכמות', 'כמה זה שלושה רבעים מ־20?', 8, 2],
+  ['f5', 4, 'מי גדול יותר?', 'משווים שברים', 5, 3],
+  ['f6', 4, 'שברים שווים', 'חצי זה שני רבעים', 4, 2],
+  ['f7', 4, 'חיבור וחיסור', 'כשהמכנים שווים', 6, 5],
+  ['f8', 5, 'מספר מעורב', 'שבעה רבעים זה אחד ושלושה רבעים', 4, 4],
+  ['f9', 5, 'צמצום והרחבה', 'אותו שבר במספרים אחרים', 8, 6],
+  ['f10', 5, 'מכנים שונים', 'חיבור וחיסור עם מכנה משותף', 6, 3],
+  ['f11', 6, 'כפל שברים', 'מונה במונה, מכנה במכנה', 3, 2],
+  ['f12', 6, 'חילוק שברים', 'הופכים וכופלים', 2, 1]
+].map(([id, gr, name, d, pd, pn], i) => { const c = FR_COL[i % FR_COL.length]; return { id, gr, name, d, pd, pn, c: c[0], cd: c[1], soft: c[2] }; });
+const frS = id => FR_ST.find(s => s.id === id);
+
+/* ---- numbers ---- */
+const frRed = (n, d) => { const k = gcd(Math.abs(n), Math.abs(d)) || 1; return [n / k, d / k]; };
+const frEq = (a, b) => a[0] * b[1] === b[0] * a[1];
+const F = (n, d) => d === 1 ? `<b class="whole">${n}</b>` : fracHTML(n, d);
+const FM = (n, d) => { const w = Math.floor(n / d), r = n % d; return w && r ? `<span class="mxd"><b class="whole">${w}</b>${fracHTML(r, d)}</span>` : w ? F(w, 1) : F(n, d); };
+function frSay(n, d) {
+  if (d === 1) return String(n);
+  if (DEN_HE[d] && n >= 1 && n <= 9) return fracWords(n, d);
+  return `${n} חלקי ${d}`;
+}
+function frSayM(n, d) { const w = Math.floor(n / d), r = n % d; return w && r ? `${w === 1 ? 'שלם' : w + ' שלמים'} ו${frSay(r, d)}` : w ? String(w) : frSay(n, d); }
+
+/* ---- pictures: pizza, chocolate bar, groups of cookies ---- */
+function pizza(d, n, o = {}) {
+  const sz = o.size || 120, R = 50, cx = 60, cy = 60, sel = o.sel || [];
+  let s = `<svg class="pz${o.tap ? ' tap' : ''}" viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="60" cy="61.5" r="54" fill="#000" opacity=".07"/><circle cx="60" cy="60" r="54" fill="#d9944a"/>`;
+  for (let i = 0; i < d; i++) {
+    const on = o.tap ? sel.includes(i) : i < n, a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d;
+    const fill = on ? '#ffd35c' : '#f7ecdc', mid = (a0 + a1) / 2;
+    const path = d === 1 ? `<circle cx="60" cy="60" r="${R}" fill="${fill}"` : `<path d="M${cx} ${cy} L${(cx + R * Math.cos(a0)).toFixed(2)} ${(cy + R * Math.sin(a0)).toFixed(2)} A${R} ${R} 0 ${d === 2 ? 0 : 0} 1 ${(cx + R * Math.cos(a1)).toFixed(2)} ${(cy + R * Math.sin(a1)).toFixed(2)} Z" fill="${fill}"`;
+    s += `${path} stroke="#c47a2c" stroke-width="2.4" ${o.tap ? `data-slice="${i}" style="cursor:pointer"` : ''}/>`;
+    if (on) {
+      const r = d === 1 ? 0 : R * (d <= 4 ? .5 : .62), px = cx + r * Math.cos(mid), py = cy + r * Math.sin(mid), pr = d > 8 ? 4 : d > 5 ? 5.5 : 7.5;
+      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="#e5484d" pointer-events="none"/><circle cx="${(px - pr * .3).toFixed(1)}" cy="${(py - pr * .3).toFixed(1)}" r="${(pr * .3).toFixed(1)}" fill="#ff8a8e" pointer-events="none"/>`;
+    }
+  }
+  return s + '</svg>';
+}
+function choc(d, n, o = {}) {
+  const cols = d <= 6 ? d : Math.ceil(d / 2), rows = Math.ceil(d / cols), w = 30, h = 26, W = cols * w + 8, H = rows * h + 8, sel = o.sel || [];
+  let s = `<svg class="choc${o.tap ? ' tap' : ''}" viewBox="0 0 ${W} ${H}" width="${Math.min(o.size || 240, W * 2.2)}" aria-hidden="true"><rect x="0" y="2" width="${W}" height="${H}" rx="8" fill="#000" opacity=".08"/><rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#5a3418"/>`;
+  for (let i = 0; i < d; i++) {
+    const x = 4 + (i % cols) * w, y = 4 + Math.floor(i / cols) * h, on = o.tap ? sel.includes(i) : i < n;
+    s += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" rx="4" fill="${on ? '#8d5524' : '#f3e6d8'}" stroke="${on ? '#b0753f' : '#d9c4ad'}" stroke-width="2" ${o.tap ? `data-slice="${i}" style="cursor:pointer"` : ''}/>`;
+  }
+  return s + '</svg>';
+}
+// b cookies in d groups, the first n groups lit
+function cookies(b, d, n) {
+  const per = b / d;
+  return `<div class="ck-groups">${range(1, d).map(gi => `<span class="ck${gi <= n ? ' on' : ''}">${'🍪'.repeat(per)}</span>`).join('')}</div>`;
+}
+const frPic = (d, n) => Math.random() < .5 ? pizza(d, n, { size: 160 }) : choc(d, n, { size: 270 });
+const frRow = (...xs) => `<div class="fr-row">${xs.join('')}</div>`;
+const frEqn = html => `<div class="fr-eq">${html}</div>`;
+
+/* ---- the guide ---- */
+const FR_BEAR = () => `<svg viewBox="0 0 120 120" aria-hidden="true">${SHADOW}
+  <circle cx="34" cy="44" r="13" fill="#a0673b"/><circle cx="86" cy="44" r="13" fill="#a0673b"/><circle cx="34" cy="44" r="7" fill="#e7b48a"/><circle cx="86" cy="44" r="7" fill="#e7b48a"/>
+  <ellipse cx="60" cy="74" rx="38" ry="36" fill="#b97a47"/><ellipse cx="60" cy="86" rx="20" ry="15" fill="#f1cfa8"/>
+  ${EYE(47, 68, 7)}${EYE(73, 68, 7)}${CHEEK(38, 82)}${CHEEK(82, 82)}
+  <ellipse cx="60" cy="80" rx="6" ry="4.5" fill="${INK}"/><path d="M54 89 Q60 95 66 89" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M36 42 Q30 22 46 20 Q52 6 64 12 Q80 6 82 22 Q94 26 84 42 Z" fill="#fff" stroke="#e3dcd2" stroke-width="2"/><rect x="38" y="36" width="44" height="10" rx="4" fill="#fff" stroke="#e3dcd2" stroke-width="2"/>
+  <path d="M86 98 l10 -14 a6 6 0 0 1 8 4 l-12 14 Z" fill="#ffd35c" stroke="#c47a2c" stroke-width="2"/></svg>`;
+
+/* ---- questions. kinds: pick (choose), num (type a number), frac (type a fraction), shade (tap slices) ---- */
+const pickF = list => list.map(([n, d, html]) => ({ v: n + '/' + d, html: html || F(n, d) }));
+function uniqOpts(right, wrongs, n = 3) { const out = [right], seen = new Set([right.v]); for (const w of shuffle(wrongs)) { if (out.length >= n) break; if (!seen.has(w.v)) { seen.add(w.v); out.push(w); } } return shuffle(out); }
+const DENS = [2, 3, 4, 5, 6, 8, 10];
+const coprime = d => { let n = rnd(1, d - 1); while (gcd(n, d) > 1) n = rnd(1, d - 1); return n; };
+const FR_GEN = {
+  f1() {
+    const t = rnd(0, 2);
+    if (t === 0) { const d = pick([2, 4, 4]), n = d === 2 ? 1 : pick([1, 1, 2, 3]), [rn, rd] = frRed(n, d);
+      return { kind: 'pick', key: `p${d}${n}`, vis: frPic(d, n), q: 'איזה חלק צבוע?', say: 'איזה חלק צבוע?', opts: uniqOpts(pickF([[rn, rd]])[0], pickF([[1, 2], [1, 4], [3, 4], [1, 1, F(1, 1)]])), ans: rn + '/' + rd,
+        hint: `ספרו לכמה חלקים שווים חתכנו (${d}) וכמה צבועים (${n}).`, full: `צבוע ${frSay(rn, rd)}` }; }
+    if (t === 1) { const tg = pick([[1, 2], [1, 4]]), d = tg[1] === 2 ? pick([2, 4]) : 4;
+      return { kind: 'shade', key: `s${tg}${d}`, shape: pick(['pz', 'ch']), d, ans: tg, q: `${g('צבעי', 'צבע')} ${frSay(...tg)}`, say: `${g('צבעי', 'צבע')} ${frSay(...tg)} ${g('בלחיצה על החלקים', 'בלחיצה על החלקים')}`,
+        hint: tg[1] === 2 ? 'חצי זה חלק אחד מתוך שניים, או שני חלקים מתוך ארבעה.' : 'רבע זה חלק אחד מתוך ארבעה.', full: `${frSay(...tg)} מתוך ${d} חלקים זה ${d * tg[0] / tg[1]}` }; }
+    const d = pick([2, 2, 4]), b = d * rnd(1, d === 2 ? 6 : 3);
+    return { kind: 'num', rtl: true, key: `c${b}${d}`, vis: cookies(b, d, 0), expr: `${F(1, d)}<span class="op">${OF}</span><span>${b}</span><span class="op">=</span>${SLOT}`, say: `${frSay(1, d)} מתוך ${b} עוגיות`, ans: b / d,
+      hint: `${g('חלקי', 'חלק')} את ה־${b} עוגיות ל־${d} קבוצות שוות. כמה יש בכל קבוצה?`, full: `${frSay(1, d)} מ־${b} זה ${b / d}`, visAfter: cookies(b, d, 1) };
+  },
+  f2() {
+    const t = rnd(0, 2), d = pick([2, 3, 4, 5, 6, 8]);
+    if (t === 0) return { kind: 'pick', key: `p${d}`, vis: frPic(d, 1), q: 'איזה חלק צבוע?', say: 'איזה חלק צבוע?', opts: uniqOpts(pickF([[1, d]])[0], pickF(DENS.filter(x => x !== d).map(x => [1, x]))), ans: '1/' + d,
+      hint: `ספרו לכמה חלקים שווים חתכנו. זה המספר שלמטה.`, full: `חתכנו ל־${d}, אז כל חלק הוא ${frSay(1, d)}` };
+    if (t === 1) { let e = pick(DENS); while (e === d) e = pick(DENS); const big = Math.min(d, e);
+      return { kind: 'pick', key: `c${d}${e}`, q: 'איזו חתיכה גדולה יותר?', say: `מה גדול יותר, ${frSay(1, d)} או ${frSay(1, e)}?`, opts: shuffle(pickF([[1, d], [1, e]])), ans: '1/' + big, big: true,
+        hint: 'ככל שחותכים ליותר חלקים, כל חתיכה קטנה יותר.', full: `${frSay(1, big)} גדול יותר`, visAfter: frRow(pizza(d, 1, { size: 90 }), pizza(e, 1, { size: 90 })) }; }
+    return { kind: 'shade', key: `s${d}`, shape: pick(['pz', 'ch']), d, ans: [1, d], q: `${g('צבעי', 'צבע')} ${frSay(1, d)}`, say: `${g('צבעי', 'צבע')} ${frSay(1, d)}`, hint: `${frSay(1, d)} זה חלק אחד מתוך ${d}.`, full: `צובעים חלק אחד` };
+  },
+  f3() {
+    const t = rnd(0, 2), d = pick([3, 4, 5, 6, 8, 10]), n = rnd(2, d - 1);
+    if (t === 0) return { kind: 'frac', key: `w${n}${d}`, vis: frPic(d, n), q: `${g('כתבי', 'כתוב')} את השבר של החלק הצבוע`, say: 'איזה שבר צבוע?', ans: [n, d], exact: true,
+      hint: 'למטה: לכמה חלקים חתכנו. למעלה: כמה חלקים צבועים.', full: `צבועים ${n} מתוך ${d}: ${frSay(n, d)}` };
+    if (t === 1) return { kind: 'shade', key: `s${n}${d}`, shape: pick(['pz', 'ch']), d, ans: [n, d], exactShade: true, q: `${g('צבעי', 'צבע')} ${frSay(n, d)}`, say: `${g('צבעי', 'צבע')} ${frSay(n, d)}`, hint: `צובעים ${n} חלקים מתוך ${d}.`, full: `צובעים ${n} חלקים` };
+    return { kind: 'pick', key: `m${n}${d}`, vis: frPic(d, n), q: 'כמה חסר עד פיצה שלמה?', say: 'איזה חלק חסר עד שלם?', ans: (d - n) + '/' + d,
+      opts: uniqOpts(pickF([[d - n, d]])[0], pickF([[n, d], [d - n, n + d], [d, n], [Math.max(1, d - n - 1), d]])), hint: `שלם זה ${d} חלקים מתוך ${d}. כמה חלקים לא צבועים?`, full: `חסרים ${d - n} חלקים: ${frSay(d - n, d)}` };
+  },
+  f4() {
+    const d = pick(DENS), n = coprime(d), b = d * rnd(1, gradeNow() <= 4 ? 5 : 10), ans = b / d * n;
+    return { kind: 'num', rtl: true, key: `q${n}${d}${b}`, vis: b <= 24 ? cookies(b, d, 0) : '', expr: `${F(n, d)}<span class="op">${OF}</span><span>${b}</span><span class="op">=</span>${SLOT}`, say: `${frSay(n, d)} מתוך ${b}`, ans,
+      hint: `קודם ${g('חלקי', 'חלק')}: ${LT(`${b} ÷ ${d} = ${b / d}`)}. ואז ${g('כפלי', 'כפול')} ב־${n}.`, full: LT(`${b} ÷ ${d} = ${b / d}, ${b / d} × ${n} = ${ans}`), visAfter: b <= 24 ? cookies(b, d, n) : '' };
+  },
+  f5() {
+    const t = rnd(0, 3); let a, b;
+    if (t === 0) { const d = pick([3, 4, 5, 6, 7, 8, 9, 10]); let x = rnd(1, d - 1), y = rnd(1, d - 1); while (y === x) y = rnd(1, d - 1); a = [x, d]; b = [y, d]; }
+    else if (t === 1) { const n = rnd(1, 3); let x = pick(DENS.filter(v => v > n)), y = pick(DENS.filter(v => v > n)); while (y === x) y = pick(DENS.filter(v => v > n)); a = [n, x]; b = [n, y]; }
+    else if (t === 2) { const d = pick([2, 3, 4, 5]), k = pick([2, 3]); a = [rnd(1, d - 1), d]; b = [a[0] * k, d * k]; if (Math.random() < .5) [a, b] = [b, a]; }
+    else { const d = pick([4, 6, 8, 10]); a = [rnd(1, d - 1), d]; b = [1, 2]; if (frEq(a, b)) a[0] = a[0] === 1 ? 3 : a[0] - 1; if (Math.random() < .5) [a, b] = [b, a]; }
+    const c = a[0] * b[1] - b[0] * a[1], ans = c > 0 ? '>' : c < 0 ? '<' : '=';
+    const tip = t === 0 ? 'המכנים שווים: יותר חלקים = שבר גדול יותר.' : t === 1 ? 'המונים שווים: מכנה גדול יותר = חתיכות קטנות יותר.' : t === 2 ? 'אולי זה אותו שבר? בדקו אם הרחיבו את המונה ואת המכנה באותו מספר.' : 'השוו לחצי: חצי זה כשהמונה הוא בדיוק חצי מהמכנה.';
+    return { kind: 'pick', key: `k${a}${b}`, cmp: true, expr: `${F(...a)}${SLOT}${F(...b)}`, say: `מה גדול יותר, ${frSay(...a)} או ${frSay(...b)}?`, opts: ['>', '=', '<'].map(v => ({ v, html: v })), ans, hint: tip,
+      full: `${frSay(...a)} ${ans === '>' ? 'גדול מ' : ans === '<' ? 'קטן מ' : 'שווה ל'}${frSay(...b)}`, visAfter: frRow(pizza(a[1], a[0], { size: 90 }), pizza(b[1], b[0], { size: 90 })) };
+  },
+  f6() {
+    const d = pick([2, 3, 4, 5]), n = coprime(d), k = pick([2, 3, 4]), t = rnd(0, 2);
+    if (t < 2) { const top = t === 0;
+      return { kind: 'num', key: `e${n}${d}${k}${t}`, expr: `${F(n, d)}<span class="op">=</span>${top ? `<span class="fr"><i>${SLOT}</i><i>${d * k}</i></span>` : `<span class="fr"><i>${n * k}</i><i>${SLOT}</i></span>`}`,
+        say: top ? `${frSay(n, d)} שווה לכמה חלקי ${d * k}?` : `${frSay(n, d)} שווה ל־${n * k} חלקי כמה?`, ans: top ? n * k : d * k,
+        hint: `בכמה כפלו את ה${top ? 'מכנה' : 'מונה'}? ${g('כפלי', 'כפול')} גם את ה${top ? 'מונה' : 'מכנה'} באותו מספר.`, full: LT(`${n}×${k} / ${d}×${k} = ${n * k}/${d * k}`), visAfter: frRow(pizza(d, n, { size: 90 }), pizza(d * k, n * k, { size: 90 })) }; }
+    return { kind: 'pick', key: `x${n}${d}${k}`, q: `איזה שבר שווה ל־${''}`, qh: F(n, d), say: `איזה שבר שווה ל${frSay(n, d)}?`, ans: (n * k) + '/' + (d * k),
+      opts: uniqOpts(pickF([[n * k, d * k]])[0], pickF([[n + k, d + k], [n * k, d + k], [n, d * k], [n * k + 1, d * k]])), hint: 'כופלים את המונה ואת המכנה באותו מספר.', full: LT(`${n}/${d} = ${n * k}/${d * k}`) };
+  },
+  f7() {
+    const d = pick([3, 4, 5, 6, 7, 8, 9, 10]), add = Math.random() < .55;
+    let a = rnd(1, d - 1), b = rnd(1, d - 1);
+    if (add && gradeNow() <= 4) while (a + b > d) { a = rnd(1, d - 1); b = rnd(1, d - 1); }
+    if (!add && a <= b) { if (a === b) a = Math.min(d - 1, a + 1); if (a <= b) [a, b] = [b, a]; if (a === b) b = a - 1 || 1; }
+    const r = add ? a + b : a - b, op = add ? '+' : '−';
+    return { kind: 'frac', key: `a${a}${op}${b}${d}`, expr: `${F(a, d)}<span class="op">${op}</span>${F(b, d)}<span class="op">=</span>${FSLOT}`, say: `${frSay(a, d)} ${add ? 'ועוד' : 'פחות'} ${frSay(b, d)}`, ans: [r, d],
+      hint: `המכנה נשאר ${d}. ${add ? 'מחברים' : 'מחסרים'} רק את המונים.`, full: LT(`${a}/${d} ${op} ${b}/${d} = ${r}/${d}`), visAfter: frRow(choc(d, a, { size: 150 }), `<b class="op">${op}</b>`, choc(d, b, { size: 150 })) };
+  },
+  f8() {
+    const d = pick([2, 3, 4, 5, 6, 8]), w = rnd(1, 3), r = coprime(d), n = w * d + r;
+    if (Math.random() < .5)
+      return { kind: 'pick', key: `i${n}${d}`, expr: `${F(n, d)}<span class="op">=</span>${SLOT}`, say: `${frSay(n, d)} שווה ל?`, ans: w + ':' + r,
+        opts: uniqOpts({ v: w + ':' + r, html: FM(n, d) }, [[w + 1, r], [w, Math.max(1, d - r)], [w - 1 > 0 ? w - 1 : w + 2, r]].map(([ww, rr]) => ({ v: ww + ':' + rr, html: `<span class="mxd"><b class="whole">${ww}</b>${fracHTML(rr, d)}</span>` })).concat([{ v: r + ':' + w, html: `<span class="mxd"><b class="whole">${r}</b>${fracHTML(w, d)}</span>` }])),
+        hint: `${g('חלקי', 'חלק')} את ${n} ב־${d}: כמה פעמים ${d} נכנס ב־${n}? זה מספר השלמים. מה שנשאר הולך למעלה.`, full: `${frSay(n, d)} זה ${frSayM(n, d)}`, mixed: true };
+    return { kind: 'num', key: `j${w}${r}${d}`, expr: `${FM(n, d)}<span class="op">=</span><span class="fr"><i>${SLOT}</i><i>${d}</i></span>`, say: `${frSayM(n, d)} שווה לכמה ${DEN_HE[d][1]}?`, ans: n,
+      hint: `בכל שלם יש ${d} חלקים. ${LT(`${w} × ${d} = ${w * d}`)}, ועוד ${r}.`, full: LT(`${w} × ${d} + ${r} = ${n}`) };
+  },
+  f9() {
+    const d = pick([2, 3, 4, 5, 6]), n = coprime(d), k = pick([2, 3, 4]);
+    if (Math.random() < .6)
+      return { kind: 'frac', key: `r${n}${d}${k}`, q: `${g('צמצמי', 'צמצם')} עד הסוף`, expr: `${F(n * k, d * k)}<span class="op">=</span>${FSLOT}`, say: `${g('צמצמי', 'צמצם')} את ${frSay(n * k, d * k)}`, ans: [n, d], reduce: true,
+        hint: `איזה מספר מחלק גם את ${n * k} וגם את ${d * k}? ${g('חלקי', 'חלק')} את שניהם בו.`, full: LT(`${n * k}/${d * k} = ${n}/${d}`) };
+    const K = k * pick([1, 2]);
+    return { kind: 'num', key: `h${n}${d}${K}`, q: `${g('הרחיבי', 'הרחב')} למכנה ${d * K}`, expr: `${F(n, d)}<span class="op">=</span><span class="fr"><i>${SLOT}</i><i>${d * K}</i></span>`, say: `${frSay(n, d)} שווה לכמה חלקי ${d * K}?`, ans: n * K,
+      hint: `${LT(`${d} × ? = ${d * K}`)}. ${g('כפלי', 'כפול')} גם את המונה באותו מספר.`, full: LT(`${n}×${K} / ${d}×${K} = ${n * K}/${d * K}`) };
+  },
+  f10() {
+    const [d1, d2] = pick([[2, 3], [2, 4], [3, 4], [2, 5], [3, 6], [4, 6], [2, 6], [4, 8], [2, 8], [3, 5], [4, 5], [5, 10], [2, 10], [3, 9], [6, 8]]);
+    let a = coprime(d1), b = coprime(d2); const add = Math.random() < .55;
+    let x = [a, d1], y = [b, d2]; if (Math.random() < .5) [x, y] = [y, x];
+    if (!add && x[0] * y[1] < y[0] * x[1]) [x, y] = [y, x];
+    if (!add && frEq(x, y)) return FR_GEN.f10();
+    const L = d1 * d2 / gcd(d1, d2), r = add ? x[0] * (L / x[1]) + y[0] * (L / y[1]) : x[0] * (L / x[1]) - y[0] * (L / y[1]), op = add ? '+' : '−';
+    return { kind: 'frac', key: `l${x}${op}${y}`, expr: `${F(...x)}<span class="op">${op}</span>${F(...y)}<span class="op">=</span>${FSLOT}`, say: `${frSay(...x)} ${add ? 'ועוד' : 'פחות'} ${frSay(...y)}`, ans: [r, L],
+      hint: `מכנה משותף: ${L}. ${LT(`${x[0]}/${x[1]} = ${x[0] * L / x[1]}/${L}`)}, ${LT(`${y[0]}/${y[1]} = ${y[0] * L / y[1]}/${L}`)}.`, full: LT(`${x[0] * L / x[1]}/${L} ${op} ${y[0] * L / y[1]}/${L} = ${r}/${L}`) };
+  },
+  f11() {
+    if (Math.random() < .45) { const d = pick([3, 4, 5, 6, 8, 10]), n = coprime(d), k = rnd(2, 6);
+      return { kind: 'frac', key: `m${k}${n}${d}`, expr: `<span>${k}</span><span class="op">×</span>${F(n, d)}<span class="op">=</span>${FSLOT}`, say: `${k} כפול ${frSay(n, d)}`, ans: [k * n, d],
+        hint: `${k} פעמים ${frSay(n, d)}: ${g('כפלי', 'כפול')} רק את המונה ב־${k}. המכנה נשאר ${d}.`, full: LT(`${k} × ${n}/${d} = ${k * n}/${d}`) }; }
+    const d1 = pick([2, 3, 4, 5]), d2 = pick([2, 3, 4, 5, 6]), a = coprime(d1), b = coprime(d2);
+    return { kind: 'frac', key: `n${a}${d1}${b}${d2}`, expr: `${F(a, d1)}<span class="op">×</span>${F(b, d2)}<span class="op">=</span>${FSLOT}`, say: `${frSay(a, d1)} כפול ${frSay(b, d2)}`, ans: [a * b, d1 * d2],
+      hint: 'מונה כפול מונה למעלה, מכנה כפול מכנה למטה.', full: LT(`${a}×${b} / ${d1}×${d2} = ${a * b}/${d1 * d2}`) };
+  },
+  f12() {
+    const t = rnd(0, 2);
+    if (t === 0) { const d = pick([2, 3, 4, 5]), k = rnd(2, 5);
+      return { kind: 'num', key: `u${k}${d}`, expr: `<span>${k}</span><span class="op">÷</span>${F(1, d)}<span class="op">=</span>${SLOT}`, say: `${k} חלקי ${frSay(1, d)}`, ans: k * d,
+        hint: `כמה ${DEN_HE[d][1]} יש ב־${k} שלמים? בכל שלם יש ${d}.`, full: LT(`${k} × ${d} = ${k * d}`) }; }
+    if (t === 1) { const d = pick([2, 3, 4, 5]), n = coprime(d), k = rnd(2, 4);
+      return { kind: 'frac', key: `v${n}${d}${k}`, expr: `${F(n, d)}<span class="op">÷</span><span>${k}</span><span class="op">=</span>${FSLOT}`, say: `${frSay(n, d)} חלקי ${k}`, ans: [n, d * k],
+        hint: `לחלק ב־${k} זה כמו לכפול ב${frSay(1, k)}: המכנה גדל פי ${k}.`, full: LT(`${n}/${d} ÷ ${k} = ${n}/${d * k}`) }; }
+    const d1 = pick([2, 3, 4, 5, 6]), d2 = pick([2, 3, 4, 5]), a = coprime(d1), b = coprime(d2);
+    return { kind: 'frac', key: `w${a}${d1}${b}${d2}`, expr: `${F(a, d1)}<span class="op">÷</span>${F(b, d2)}<span class="op">=</span>${FSLOT}`, say: `${frSay(a, d1)} חלקי ${frSay(b, d2)}`, ans: [a * d2, d1 * b],
+      hint: `הופכים את ${LT(`${b}/${d2}`)} ל־${LT(`${d2}/${b}`)} וכופלים.`, full: LT(`${a}/${d1} × ${d2}/${b} = ${a * d2}/${d1 * b}`) };
+  }
+};
+const FSLOT = '<span class="fr fin" id="fin"><i class="fslot on" data-fs="0">?</i><i class="fslot" data-fs="1">?</i></span>';
+function frGen(s, avoid = []) { let q, i = 0; do { q = FR_GEN[s.id](); } while (avoid.includes(q.key) && ++i < 12); q.sid = s.id; return q; }
+
+/* ---- lessons ---- */
+const ASK = (q, opts, ans, vis) => ({ text: q, ask: { opts, ans }, vis });
+const FR_LESSON = {
+  f1: () => [
+    { text: `שלום ${N()}! אני דובי השף, ואני אוהב לחלק פיצות. היום נלמד מה זה חצי ומה זה רבע.`, vis: pizza(1, 1, { size: 150 }) },
+    { text: 'כשחותכים פיצה לשני חלקים שווים, כל חלק נקרא חצי. כותבים אותו ככה: אחד למעלה ושתיים למטה.', vis: frRow(pizza(2, 1, { size: 140 }), `<span class="big-fr">${F(1, 2)}</span>`) },
+    { text: 'המספר למטה אומר לכמה חלקים שווים חתכנו. המספר למעלה אומר כמה חלקים לקחנו.', vis: `<div class="fr-label"><span class="big-fr">${F(1, 2)}</span><div><b>⬆ כמה לקחנו</b><b>⬇ לכמה חתכנו</b></div></div>` },
+    { text: 'כשחותכים לארבעה חלקים שווים, כל חלק נקרא רבע.', vis: frRow(pizza(4, 1, { size: 140 }), `<span class="big-fr">${F(1, 4)}</span>`) },
+    { text: 'שני רבעים הם בדיוק חצי פיצה! ושלושה חלקים מתוך ארבעה נקראים שלושה רבעים.', vis: frRow(pizza(4, 2, { size: 110 }), '<b class="op">=</b>', pizza(2, 1, { size: 110 })) + frRow(pizza(4, 3, { size: 110 }), `<span class="big-fr">${F(3, 4)}</span>`) },
+    { text: 'חשוב מאוד: החלקים חייבים להיות שווים. חתיכה גדולה וחתיכה קטנה הן לא שני חצאים.', vis: `<svg viewBox="0 0 120 120" width="130" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#d9944a"/><circle cx="60" cy="60" r="50" fill="#ffd35c"/><path d="M60 10 L60 60 L105 82" fill="none" stroke="#c47a2c" stroke-width="3"/><text x="96" y="30" font-size="30">❌</text></svg>` },
+    ASK('איזה חלק מהפיצה צבוע?', pickF([[1, 2], [1, 4], [3, 4]]), '1/4', pizza(4, 1, { size: 130 })),
+    ASK('ועכשיו בשוקולד: איזה חלק צבוע?', pickF([[1, 2], [1, 4], [3, 4]]), '1/2', choc(2, 1, { size: 140 }))
+  ],
+  f2: () => [
+    { text: `שלום ${N()}! חלק אחד מתוך השלם נקרא שבר יחידה: חצי, שליש, רבע, חמישית ועוד.`, vis: frRow(...[2, 3, 4, 5].map(d => `<div class="pz-l">${pizza(d, 1, { size: 72 })}${F(1, d)}</div>`)) },
+    { text: 'למספר למטה קוראים מכנה. הוא אומר לכמה חלקים שווים חילקנו. למספר למעלה קוראים מונה.', vis: `<div class="fr-label"><span class="big-fr">${F(1, 3)}</span><div><b>⬆ מונה</b><b>⬇ מכנה</b></div></div>` },
+    { text: 'ככל שמחלקים ליותר חלקים, כל חלק קטן יותר! שמינית קטנה מרבע, כי חילקנו ליותר חתיכות.', vis: frRow(`<div class="pz-l">${pizza(4, 1, { size: 110 })}${F(1, 4)}</div>`, '<b class="op">&gt;</b>', `<div class="pz-l">${pizza(8, 1, { size: 110 })}${F(1, 8)}</div>`) },
+    { text: 'אז מה עדיף, שליש פיצה או שישית פיצה? שליש! כי חילקו לפחות חתיכות, וכל חתיכה גדולה יותר.', vis: frRow(pizza(3, 1, { size: 110 }), pizza(6, 1, { size: 110 })) },
+    ASK('מה גדול יותר?', pickF([[1, 3], [1, 6]]), '1/3'),
+    ASK('איזה חלק צבוע?', pickF([[1, 5], [1, 4], [1, 6]]), '1/5', pizza(5, 1, { size: 130 }))
+  ],
+  f3: () => [
+    { text: `${N()}, אפשר לקחת יותר מחלק אחד! חתכנו פיצה לארבעה ולקחנו שלושה חלקים. לקחנו שלושה רבעים.`, vis: frRow(pizza(4, 3, { size: 140 }), `<span class="big-fr">${F(3, 4)}</span>`) },
+    { text: 'למטה, המכנה: לכמה חלקים חתכנו. למעלה, המונה: כמה חלקים לקחנו. כאן חמישה חלקים, ושניים צבועים.', vis: frRow(choc(5, 2, { size: 180 }), `<span class="big-fr">${F(2, 5)}</span>`) },
+    { text: 'כשלוקחים את כל החלקים, יש לנו שלם. ארבעה רבעים הם פיצה שלמה אחת.', vis: frRow(pizza(4, 4, { size: 120 }), `<span class="big-fr">${F(4, 4)}<span class="op"> = </span>${F(1, 1)}</span>`) },
+    ASK('איזה חלק צבוע?', pickF([[5, 6], [1, 6], [6, 5]]), '5/6', pizza(6, 5, { size: 130 })),
+    ASK('ובשוקולד?', pickF([[3, 8], [5, 8], [3, 5]]), '3/8', choc(8, 3, { size: 200 }))
+  ],
+  f4: () => [
+    { text: `${N()}, כמה זה רבע מ־12 עוגיות? מחלקים את 12 העוגיות לארבע קבוצות שוות. בכל קבוצה 3. אז רבע מ־12 זה 3.`, vis: cookies(12, 4, 1) },
+    { text: 'ושלושה רבעים מ־12? לוקחים שלוש קבוצות: 3 ועוד 3 ועוד 3, זה 9.', vis: cookies(12, 4, 3) },
+    { text: 'הטריק: קודם מחלקים במכנה, ואחר כך כופלים במונה.', vis: `<div class="fr-eq rtl">${F(3, 4)} ${OF}12</div>` + frEqn(LT('12 ÷ 4 = 3') + '<br>' + LT('3 × 3 = 9')) },
+    ASK('כמה זה חצי מ־10?', [5, 2, 20].map(v => ({ v: String(v), html: v })), '5', cookies(10, 2, 0)),
+    ASK('כמה זה שני שלישים מ־9?', [6, 3, 4].map(v => ({ v: String(v), html: v })), '6', cookies(9, 3, 0))
+  ],
+  f5: () => [
+    { text: `${N()}, כשהמכנים שווים, כל החתיכות באותו גודל. אז מי שיש לו יותר חתיכות, גדול יותר.`, vis: frRow(choc(5, 3, { size: 140 }), choc(5, 2, { size: 140 })) + frEqn(`${F(3, 5)} &gt; ${F(2, 5)}`) },
+    { text: 'כשהמונים שווים, בודקים את המכנה. ככל שהמכנה גדול יותר, החתיכות קטנות יותר.', vis: frRow(pizza(3, 2, { size: 110 }), pizza(5, 2, { size: 110 })) + frEqn(`${F(2, 3)} &gt; ${F(2, 5)}`) },
+    { text: 'הסימן גדול מ־ פתוח לצד של המספר הגדול, כמו פה של תנין שרוצה לאכול את הגדול!', vis: `<div class="croc">🐊</div>` + frEqn(`${F(3, 4)} &gt; ${F(1, 4)}`) },
+    { text: 'ולפעמים שני שברים שווים לגמרי, כמו חצי ושני רבעים.', vis: frRow(pizza(2, 1, { size: 100 }), '<b class="op">=</b>', pizza(4, 2, { size: 100 })) },
+    ASK('מה הסימן הנכון?', ['>', '=', '<'].map(v => ({ v, html: v })), '<', frEqn(`${F(4, 7)} ? ${F(6, 7)}`)),
+    ASK('ועכשיו?', ['>', '=', '<'].map(v => ({ v, html: v })), '=', frEqn(`${F(1, 2)} ? ${F(2, 4)}`))
+  ],
+  f6: () => [
+    { text: `${N()}, חצי פיצה, שני רבעים וארבע שמיניות זה בדיוק אותה כמות! אלה שברים שווים.`, vis: frRow(pizza(2, 1, { size: 90 }), pizza(4, 2, { size: 90 }), pizza(8, 4, { size: 90 })) + frEqn(`${F(1, 2)} = ${F(2, 4)} = ${F(4, 8)}`) },
+    { text: 'כדי למצוא שבר שווה, כופלים את המונה ואת המכנה באותו מספר.', vis: frEqn(`${F(1, 2)} = <span class="fr"><i>1×3</i><i>2×3</i></span> = ${F(3, 6)}`) },
+    { text: 'ואפשר גם לחלק את שניהם באותו מספר.', vis: frEqn(`${F(4, 8)} = <span class="fr"><i>4÷4</i><i>8÷4</i></span> = ${F(1, 2)}`) },
+    ASK('כמה חסר במונה?', [2, 3, 1].map(v => ({ v: String(v), html: v })), '2', frEqn(`${F(1, 3)} = <span class="fr"><i>?</i><i>6</i></span>`))
+  ],
+  f7: () => [
+    { text: `${N()}, כשהמכנים שווים, מחברים רק את המונים. המכנה נשאר אותו דבר!`, vis: frRow(choc(5, 2, { size: 130 }), '<b class="op">+</b>', choc(5, 1, { size: 130 })) + frEqn(`${F(2, 5)} + ${F(1, 5)} = ${F(3, 5)}`) },
+    { text: 'גם בחיסור: חמש שמיניות פחות שתי שמיניות זה שלוש שמיניות.', vis: frEqn(`${F(5, 8)} − ${F(2, 8)} = ${F(3, 8)}`) },
+    { text: 'שימו לב: לא מחברים את המכנים! אנחנו עדיין סופרים חמישיות, אז התשובה בחמישיות.', vis: frEqn(`${F(2, 5)} + ${F(1, 5)} ≠ ${F(3, 10)} ❌`) },
+    { text: 'כשהתשובה גדולה מהמכנה, יצא יותר משלם. גם זה בסדר: ארבעה רבעים ועוד רבע זה חמישה רבעים.', vis: frEqn(`${F(3, 4)} + ${F(2, 4)} = ${F(5, 4)}`) },
+    ASK('כמה זה?', pickF([[5, 7], [5, 14], [6, 7]]), '5/7', frEqn(`${F(2, 7)} + ${F(3, 7)} = ?`))
+  ],
+  f8: () => [
+    { text: `${N()}, כשהמונה גדול מהמכנה, השבר גדול משלם. כמו שבעה רבעים. קוראים לו שבר מדומה.`, vis: frRow(pizza(4, 4, { size: 100 }), pizza(4, 3, { size: 100 })) + frEqn(F(7, 4)) },
+    { text: 'ארבעה רבעים הם פיצה שלמה, ונשארו עוד שלושה רבעים. אז שבעה רבעים זה אחד ושלושה רבעים. זה מספר מעורב.', vis: frEqn(`${F(7, 4)} = ${FM(7, 4)}`) },
+    { text: 'הטריק: מחלקים את המונה במכנה. התוצאה היא מספר השלמים, והשארית היא המונה החדש.', vis: frEqn(LT('7 ÷ 4 = 1')) + '<div class="fr-rem">ונשארו 3</div>' },
+    { text: 'ובחזרה: שני שלמים ושליש. בכל שלם שלושה שלישים, אז שני שלמים הם שישה שלישים, ועוד אחד, שבעה שלישים.', vis: frEqn(`${FM(7, 3)} = ${F(7, 3)}`) + frEqn(LT('2 × 3 + 1 = 7')) },
+    ASK('כמה זה חמישה חצאים?', [{ v: 'a', html: FM(5, 2) }, { v: 'b', html: `<span class="mxd"><b class="whole">1</b>${fracHTML(1, 2)}</span>` }, { v: 'c', html: `<span class="mxd"><b class="whole">2</b>${fracHTML(1, 5)}</span>` }], 'a', frEqn(F(5, 2)))
+  ],
+  f9: () => [
+    { text: `${N()}, לצמצם שבר זה לכתוב אותו במספרים קטנים יותר, בלי לשנות את הגודל. מחלקים את המונה ואת המכנה באותו מספר.`, vis: frRow(pizza(8, 6, { size: 100 }), '<b class="op">=</b>', pizza(4, 3, { size: 100 })) + frEqn(`${F(6, 8)} = ${F(3, 4)}`) },
+    { text: 'ממשיכים לצמצם עד שאין מספר שמחלק גם את המונה וגם את המכנה. ואז השבר מצומצם עד הסוף.', vis: frEqn(`${F(12, 16)} → ${F(6, 8)} → ${F(3, 4)}`) },
+    { text: 'להרחיב זה ההפך: כופלים את שניהם באותו מספר.', vis: frEqn(`${F(2, 3)} = <span class="fr"><i>2×4</i><i>3×4</i></span> = ${F(8, 12)}`) },
+    ASK('מה השבר המצומצם?', pickF([[2, 3], [1, 2], [4, 3]]), '2/3', frEqn(F(4, 6)))
+  ],
+  f10: () => [
+    { text: `${N()}, אי אפשר לחבר חצי ושליש ישר, כי החתיכות בגדלים שונים.`, vis: frRow(pizza(2, 1, { size: 100 }), '<b class="op">+</b>', pizza(3, 1, { size: 100 })) },
+    { text: 'מחפשים מכנה משותף, מספר ששני המכנים נכנסים בו. לשתיים ולשלוש: שש. חצי זה שלוש שישיות, ושליש זה שתי שישיות.', vis: frRow(pizza(6, 3, { size: 100 }), '<b class="op">+</b>', pizza(6, 2, { size: 100 })) + frEqn(`${F(1, 2)} = ${F(3, 6)} , ${F(1, 3)} = ${F(2, 6)}`) },
+    { text: 'עכשיו החתיכות באותו גודל, ואפשר לחבר: שלוש שישיות ועוד שתי שישיות זה חמש שישיות.', vis: pizza(6, 5, { size: 120 }) + frEqn(`${F(3, 6)} + ${F(2, 6)} = ${F(5, 6)}`) },
+    { text: 'טריק למכנה משותף: מנסים את המכנה הגדול, ואם השני לא נכנס בו, כופלים את שני המכנים.', vis: frEqn(LT('2, 4 → 4') + '<br>' + LT('3, 4 → 12')) },
+    ASK('כמה זה?', pickF([[3, 4], [2, 6], [2, 4]]), '3/4', frEqn(`${F(1, 2)} + ${F(1, 4)} = ?`))
+  ],
+  f11: () => [
+    { text: `${N()}, שלוש פעמים שתי חמישיות זה שתי חמישיות ועוד שתי חמישיות ועוד שתי חמישיות: שש חמישיות. כופלים רק את המונה.`, vis: frRow(choc(5, 2, { size: 100 }), choc(5, 2, { size: 100 }), choc(5, 2, { size: 100 })) + frEqn(`3 × ${F(2, 5)} = ${F(6, 5)}`) },
+    { text: 'בכפל שבר בשבר: מונה כפול מונה, ומכנה כפול מכנה.', vis: frEqn(`${F(2, 3)} × ${F(3, 4)} = <span class="fr"><i>2×3</i><i>3×4</i></span> = ${F(6, 12)}`) },
+    { text: 'חצי כפול שליש זה חצי מתוך שליש, שישית. כשכופלים בשבר קטן משלם, התוצאה קטנה יותר!', vis: frEqn(`${F(1, 2)} × ${F(1, 3)} = ${F(1, 6)}`) },
+    ASK('כמה זה?', pickF([[6, 12], [5, 7], [8, 9]]), '6/12', frEqn(`${F(2, 3)} × ${F(3, 4)} = ?`))
+  ],
+  f12: () => [
+    { text: `${N()}, כמה חצאים יש בשלוש פיצות? בכל פיצה שני חצאים, אז שלוש חלקי חצי זה שש.`, vis: frRow(pizza(2, 2, { size: 80 }), pizza(2, 2, { size: 80 }), pizza(2, 2, { size: 80 })) + frEqn(`3 ÷ ${F(1, 2)} = 6`) },
+    { text: 'הטריק לחילוק בשבר: הופכים את השבר שמחלקים בו, וכופלים.', vis: frEqn(`${F(3, 4)} ÷ ${F(1, 2)} = ${F(3, 4)} × ${fracHTML(2, 1)} = ${F(6, 4)}`) },
+    { text: 'חילוק שבר במספר שלם: חצי פיצה לשני ילדים, כל אחד מקבל רבע. המכנה גדל.', vis: frRow(pizza(2, 1, { size: 100 }), '<b class="op">→</b>', pizza(4, 1, { size: 100 })) + frEqn(`${F(1, 2)} ÷ 2 = ${F(1, 4)}`) },
+    ASK('כמה רבעים יש בשתי פיצות?', [8, 6, 2].map(v => ({ v: String(v), html: v })), '8', frEqn(`2 ÷ ${F(1, 4)} = ?`))
+  ]
+};
+
+/* ---- data ---- */
+function frData() { return P.fr || (P.fr = { st: {}, daily: { last: '', streak: 0 } }); }
+function frStage(s) { const D = frData(); return D.st[s.id] || (D.st[s.id] = { days: [] }); }
+const frCrown = s => (frStage(s).days || []).length >= 3;
+function frUnlocked(s) { const i = FR_ST.indexOf(s); return s.gr <= Math.max(2, gradeNow()) || i === 0 || !!frStage(FR_ST[i - 1]).prac || !!frStage(s).prac; }
+function frWin(s) { const st = frStage(s); st.days = st.days || []; if (!st.days.includes(today())) st.days.push(today()); }
+function frLimit(q) { const base = (P.settings.ttTime || 3) * 1000; return base + ({ pick: 3500, num: 4500, shade: 5000, frac: 7000 }[q.kind] || 4000) + (+q.sid.slice(1) >= 8 ? 3000 : 0); }
+
+/* ---- screens ---- */
+let FJ = { view: 'journey' }, FQ = null, FR_T = [];
+function frLater(fn, ms) { const q = FQ; FR_T.push(setTimeout(() => { if (FQ === q && q) fn(); }, ms)); }
+function frStop() { FR_T.forEach(clearTimeout); FR_T = []; FQ = null; try { speechSynthesis.cancel(); } catch (e) {} }
+function frMsg(html, cls) { const m = $('#fr-msg'); m.className = 'feedback' + (cls ? ' ' + cls : ''); m.innerHTML = html || ''; }
+function frHead(t, chip) { $('#fr-title').textContent = t; const c = $('#fr-chip'); c.hidden = !chip; c.innerHTML = chip || ''; }
+function frColor(s) {
+  const e = $('#scr-fr'), c = s || { c: '#ff6fae', cd: '#d94b8a', soft: '#ffe3f0' };
+  [['--tc', c.c], ['--tcd', c.cd], ['--tsoft', c.soft], ['--mc', c.c], ['--mcd', c.cd]].forEach(([k, v]) => e.style.setProperty(k, v));
+}
+function frBack() {
+  if (FJ.view === 'journey') return goHome();
+  if (FJ.view === 'station' || !FJ.sid) return openFJ();
+  return frOpenStation(FJ.sid);
+}
+function openFJ() {
+  ac(); frStop(); FJ = { view: 'journey' }; frColor(null); frMsg('');
+  const D = frData(), dl = D.daily, done = dl.last === today(), streak = done || dl.last === yesterday() ? dl.streak : 0;
+  const can = FR_ST.some(s => frStage(s).prac), nextS = FR_ST.find(s => frUnlocked(s) && !frStage(s).prac);
+  frHead('🍕 מסע השברים', `🔥 ${streak}`);
+  $('#fr-body').innerHTML = `
+    <div class="fr-intro"><div class="ani">${FR_BEAR()}</div><p>${g('היי', 'היי')} ${N()}! אני דובי השף. כל התחנות עד ${gradeLabel(gradeNow())} פתוחות, והשאר נפתחות אחת אחרי השנייה.</p></div>
+    <button class="daily${done ? ' done' : ''}" data-fr="daily" ${can ? '' : 'disabled'}><span class="big">${done ? '✅' : '🔥'}</span>
+      <span><b>${done ? 'האתגר היומי הושלם!' : 'האתגר היומי'}</b><small>${!can ? 'נפתח אחרי התרגול בתחנה הראשונה' : done ? `רצף של ${streak} ${streak === 1 ? 'יום' : 'ימים'}. אפשר לשחק שוב` : '15 תרגילים מכל התחנות שתרגלת'}</small></span></button>
+    <div class="path">${FR_ST.map(s => frStopHTML(s, s === nextS)).join('')}</div>`;
+  show('scr-fr');
+}
+function frStopHTML(s, isNext) {
+  const open = frUnlocked(s), st = frStage(s), crown = frCrown(s), days = (st.days || []).length;
+  const sub = !open ? '🔒 נפתחת אחרי התחנה הקודמת' : crown ? `👑 ${g('יודעת', 'יודע')} את זה!` : st.prac ? `👑 עוד ${3 - days} ${3 - days === 1 ? 'יום' : 'ימים'} של ניצחון לכתר` : s.d;
+  const pips = ['lesson', 'prac', 'speed', 'boss'].map(k => `<i class="${st[k] ? 'on' : ''}"></i>`).join('');
+  return `<button class="stop${open ? '' : ' locked'}${isNext ? ' next' : ''}" style="--tc:${s.c};--tcd:${s.cd}" data-fr="station" data-arg="${s.id}" ${open ? '' : 'disabled'}>
+    ${crown ? '<span class="crown">👑</span>' : ''}<span class="ani">${pizza(s.pd, s.pn, { size: 66 })}</span>
+    <span><b>${s.name} <span class="gr-tag">${GRADE_HE[s.gr]}'</span></b><small>${sub}</small><span class="pips">${pips}</span></span></button>`;
+}
+function frOpenStation(id) {
+  frStop(); const s = frS(id), st = frStage(s); FJ = { view: 'station', sid: id }; frColor(s); frMsg('');
+  frHead(s.name, frCrown(s) ? '👑' : '');
+  const act = (k, e, t, d, on, done) => `<button class="act${done ? ' done' : ''}" data-fr="${k}" ${on ? '' : 'disabled'}><span class="ti">${e}</span><span><b>${t}</b><br><small>${d}</small></span></button>`;
+  const days = (st.days || []).length;
+  const intro = !st.lesson ? `${g('התחילי', 'התחל')} בשיעור עם דובי השף, ואחריו תרגול.` : !st.prac ? 'עכשיו לתרגול. 8 נכונות מתוך 10 פותחות את התחנה הבאה.'
+    : frCrown(s) ? `${g('את יודעת', 'אתה יודע')} את התחנה הזאת! ${g('תחזרי', 'תחזור')} לפעמים כדי לא לשכוח.` : `כתר 👑 מקבלים אחרי ניצחון באתגר המהיר או בבוס ב־3 ימים שונים. עד עכשיו: ${days}.`;
+  $('#fr-body').innerHTML = `<div class="st-hero"><div class="ani">${pizza(s.pd, s.pn, { size: 140 })}</div><h2>${s.name}</h2><p>${intro}</p></div>
+    <div class="acts">
+      ${act('lesson', '🎬', 'שיעור', 'עם דובי השף', true, st.lesson)}
+      ${act('prac', '✏️', 'תרגול', 'בלי שעון, עם רמזים', st.lesson || st.prac, st.prac)}
+      ${act('speed', '⚡', 'אתגר מהיר', '12 תרגילים נגד השעון', st.prac, st.speed)}
+      ${act('boss', '👾', 'קרב בוס', 'רק תשובה מהירה פוגעת', st.prac, st.boss)}
+    </div>`;
+  show('scr-fr');
+}
+
+/* ---- lesson ---- */
+function frOpenLesson() { frStop(); FJ.view = 'lesson'; FJ.steps = FR_LESSON[FJ.sid](); FJ.step = 0; FQ = { lesson: true }; frRenderStep(); }
+function frRenderStep() {
+  const s = frS(FJ.sid), st = FJ.steps[FJ.step], last = FJ.step === FJ.steps.length - 1;
+  frHead(`🎬 ${s.name}`, `${FJ.step + 1}/${FJ.steps.length}`); frMsg('');
+  const ctl = st.ask
+    ? `<div class="options fr-opts${st.ask.opts.length === 3 ? ' three' : ''}">${st.ask.opts.map((o, i) => `<button class="opt o${i}" data-fr="lans" data-arg="${o.v}">${o.html}</button>`).join('')}</div>`
+    : `<div class="row" style="margin-top:0"><button class="btn ghost small" data-fr="lsay">🔊 שוב</button><button class="btn tbtn-c" data-fr="lnext">${last ? 'סיימתי! ✓' : 'הבא ←'}</button></div>`;
+  $('#fr-body').innerHTML = `<div class="lesson"><div class="l-top"><div class="ani">${FR_BEAR()}</div><div class="bubble">${st.text}</div></div>
+    ${st.vis ? `<div class="l-vis">${st.vis}</div>` : ''}${ctl}<div class="l-steps">${FJ.steps.map((_, i) => `<i class="${i <= FJ.step ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  say(st.text);
+}
+function frNextStep() { if (FJ.step < FJ.steps.length - 1) { FJ.step++; frRenderStep(); } else frFinishLesson(); }
+function frLessonAnswer(btn, v) {
+  if (!FQ || FQ.locked) return; const st = FJ.steps[FJ.step];
+  if (v === st.ask.ans) { FQ.locked = true; btn.classList.add('correct'); sfx('ok'); const m = pick(okMsgs()); frMsg(m, 'good'); say(m); starBurst(btn); frLater(() => { FQ.locked = false; frNextStep(); }, 1200); }
+  else { btn.classList.add('wrong'); btn.disabled = true; sfx('bad'); frMsg(g('כמעט! נסי שוב', 'כמעט! נסה שוב'), 'bad'); }
+}
+function frFinishLesson() {
+  const s = frS(FJ.sid); frStage(s).lesson = true; save(); sfx('win'); confetti();
+  FQ = null; FJ.view = 'result'; FJ.again = frOpenLesson; frHead('', ''); frMsg('');
+  $('#fr-body').innerHTML = `<div class="result-card"><div class="ani result-buddy">${FR_BEAR()}</div><h2>סיימת את השיעור!</h2>
+    <p class="rline">עכשיו ${g('תתרגלי', 'תתרגל')}, בלי שעון ועם רמזים.</p>
+    <div class="row"><button class="btn tbtn-c" data-fr="prac">✏️ לתרגול</button><button class="btn ghost" data-fr="again">🎬 לראות שוב</button></div></div>`;
+  say('סיימת את השיעור!');
+}
+
+/* ---- rounds: practice (10, hints), challenge (12 timed), boss, daily (15 from practised stations) ---- */
+const FR_KINDS = { prac: { t: '✏️ תרגול', n: 10, timed: false }, speed: { t: '⚡ אתגר מהיר', n: 12, timed: true }, boss: { t: '👾 קרב בוס', timed: true }, daily: { t: '🔥 האתגר היומי', n: 15, timed: true } };
+function frStart(kind) {
+  frStop(); ac(); const s = kind === 'daily' ? null : frS(FJ.sid), K = FR_KINDS[kind];
+  const q = FQ = { kind, s, n: K.n, n0: K.n, idx: 0, ok: 0, fast: 0, hist: [], crown0: s ? frCrown(s) : false };
+  if (kind === 'boss') { q.hp = q.max = 8; q.hearts = 3; }
+  if (kind === 'daily') q.pool = FR_ST.filter(x => frStage(x).prac);
+  q.queue = [];
+  FJ.view = 'play'; frColor(s || { c: '#ff9f43', cd: '#de7a12', soft: '#ffeedc' });
+  frNext();
+}
+function frNext() {
+  const q = FQ; frMsg('');
+  if (q.kind === 'boss' ? (q.hp <= 0 || q.hearts <= 0) : q.idx >= q.n) return frEnd();
+  const s = q.s || pick(q.pool), cur = q.queue[q.idx] || frGen(s, q.hist.slice(-6).map(x => x.key));
+  q.queue[q.idx] = cur; q.idx++; q.hist.push(cur); q.cur = cur; q.tries = 0; q.locked = false; q.t0 = Date.now(); q.limit = frLimit(cur);
+  cur.in = ['', '']; cur.slot = 0; cur.sel = [];
+  const K = FR_KINDS[q.kind];
+  frHead(K.t, q.kind === 'boss' ? '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts) : `${Math.min(q.idx, q.n)}/${q.n}`);
+  const top = q.kind === 'boss'
+    ? `<div class="boss"><div class="mon" id="mon">${monsterSVG(q.s.cd)}</div><div class="hp"><b>מפלצון השברים</b><div class="meter"><div id="hpbar" style="width:${100 * q.hp / q.max}%"></div></div></div></div>`
+    : `<div class="progress" style="margin-bottom:14px"><div class="bar" style="width:${100 * (q.idx - 1) / q.n}%"></div></div>`;
+  $('#fr-body').innerHTML = `${top}<div class="prompt-card fr-card pop"><button class="say" data-fr="qsay" aria-label="הקראה">🔊</button>
+    ${cur.q ? `<div class="fr-q">${cur.q}${cur.qh ? ' ' + LT(cur.qh) : ''}</div>` : ''}
+    <div class="fr-vis" id="fr-vis">${cur.kind === 'shade' ? frShadeHTML(cur) : cur.vis || ''}</div>
+    ${cur.expr ? `<div class="expr fr-expr${cur.rtl ? ' rtl' : ''}">${cur.expr}</div>` : ''}
+    ${K.timed ? `<div class="tbar"><div style="animation-duration:${q.limit}ms"></div></div>` : ''}</div>${frCtlHTML(cur)}`;
+  say(cur.say);
+}
+const frShadeHTML = c => c.shape === 'pz' ? pizza(c.d, 0, { tap: true, sel: c.sel, size: 190 }) : choc(c.d, 0, { tap: true, sel: c.sel, size: 280 });
+function frCtlHTML(c) {
+  if (c.kind === 'pick') return `<div class="options fr-opts${c.cmp ? ' cmp' : c.opts.length === 3 ? ' three' : ''}">${c.opts.map((o, i) => `<button class="opt o${i}" data-fr="ans" data-arg="${o.v}">${o.html}</button>`).join('')}</div>`;
+  if (c.kind === 'shade') return `<div class="row" style="justify-content:center"><button class="btn tbtn-c" data-fr="shadeok" style="min-width:200px">✔ ${g('סיימתי לצבוע', 'סיימתי לצבוע')}</button></div>`;
+  return numpadHTML(false) + (c.kind === 'frac' ? `<p class="muted fr-tip">${g('הקלידי', 'הקלד')} את המונה, ✔, ואז את המכנה. מספר שלם? ${g('השאירי', 'השאר')} את המכנה ריק.</p>` : '');
+}
+function frSlice(i) {
+  const q = FQ; if (!q || q.locked || !q.cur || q.cur.kind !== 'shade') return;
+  const c = q.cur, k = c.sel.indexOf(i); if (k >= 0) c.sel.splice(k, 1); else c.sel.push(i);
+  sfx('tap'); $('#fr-vis').innerHTML = frShadeHTML(c);
+}
+function frPaint() {
+  const c = FQ.cur;
+  if (c.kind === 'num') { const s = $('#slot'); if (s) { s.textContent = c.in[0] || '?'; s.classList.toggle('typed', !!c.in[0]); s.classList.remove('ok', 'bad'); } }
+  if (c.kind === 'frac') document.querySelectorAll('#fin .fslot').forEach((e, i) => { e.textContent = c.in[i] || '?'; e.classList.toggle('on', i === c.slot); e.classList.toggle('typed', !!c.in[i]); e.classList.remove('ok', 'bad'); });
+}
+function frKey(k) {
+  const q = FQ; if (!q || q.locked || !q.cur || !['num', 'frac'].includes(q.cur.kind)) return;
+  const c = q.cur, i = c.kind === 'frac' ? c.slot : 0;
+  if (k === 'del') { if (!c.in[i] && i === 1) c.slot = 0; else c.in[i] = c.in[i].slice(0, -1); sfx('tap'); return frPaint(); }
+  if (k === 'ok') {
+    if (c.kind === 'frac' && c.slot === 0 && c.in[0]) { c.slot = 1; sfx('tap'); if (c.in[1]) return frCheck(); return frPaint(); }
+    return frCheck();
+  }
+  if (!/^[0-9]$/.test(k) || c.in[i].length >= 3) return;
+  c.in[i] = c.in[i] === '0' ? k : c.in[i] + k; sfx('tap'); frPaint();
+  if (c.kind === 'num' && FR_KINDS[q.kind].timed && c.in[0].length >= String(c.ans).length) frCheck();
+}
+function frFocus(i) { const q = FQ; if (!q || q.locked || !q.cur || q.cur.kind !== 'frac') return; q.cur.slot = i; frPaint(); }
+function frCheck(v) {
+  const q = FQ; if (!q || q.locked || !q.cur) return; const c = q.cur;
+  let ok, note = '';
+  if (c.kind === 'pick') ok = v === c.ans;
+  else if (c.kind === 'num') { if (!c.in[0]) return; ok = +c.in[0] === c.ans; }
+  else if (c.kind === 'shade') { if (!c.sel.length) return frMsg(`${g('לחצי', 'לחץ')} על החלקים כדי לצבוע אותם`, 'hint'); ok = c.exactShade ? c.sel.length === c.ans[0] && c.d === c.ans[1] : frEq([c.sel.length, c.d], c.ans); }
+  else {
+    if (!c.in[0]) return; const n = +c.in[0], d = c.in[1] ? +c.in[1] : 1;
+    if (!d) return frMsg('אי אפשר לחלק באפס. המכנה לא יכול להיות 0', 'hint');
+    ok = frEq([n, d], c.ans);
+    if (ok && c.exact && (n !== c.ans[0] || d !== c.ans[1])) ok = false;
+    if (ok && c.reduce && gcd(n, d) > 1) { frMsg(`נכון, אבל אפשר לצמצם עוד! ${g('חלקי', 'חלק')} שוב את המונה ואת המכנה.`, 'hint'); c.in = ['', '']; c.slot = 0; return frPaint(); }
+    const [rn, rd] = frRed(...c.ans);
+    if (ok && gcd(n, d) > 1 && !c.reduce) note = ` אפשר גם לצמצם: ${LT(rd === 1 ? rn : rn + '/' + rd)}`;
+  }
+  const fast = ok && q.tries === 0 && Date.now() - q.t0 <= q.limit, K = FR_KINDS[q.kind], counts = q.kind === 'boss' || q.idx <= q.n0;
+  if (!ok && q.kind === 'prac' && q.tries === 0) {
+    q.tries++; sfx('bad'); frShake();
+    if (c.kind === 'pick') { const b = document.querySelector(`.fr-opts .opt[data-arg="${CSS.escape(v)}"]`); if (b) { b.classList.add('wrong'); b.disabled = true; } }
+    if (c.visAfter) $('#fr-vis').innerHTML = c.visAfter;
+    if (c.kind === 'shade') { c.sel = []; $('#fr-vis').innerHTML = frShadeHTML(c); }
+    c.in = ['', '']; c.slot = 0; if (c.kind !== 'pick' && c.kind !== 'shade') frPaint();
+    return frMsg(`💡 ${c.hint}`, 'hint');
+  }
+  q.locked = true;
+  const bar = $('.tbar div'); if (bar) bar.style.animationPlayState = 'paused';
+  if (c.kind === 'pick') document.querySelectorAll('.fr-opts .opt').forEach(b => { b.disabled = true; if (b.dataset.arg === c.ans) b.classList.add('correct'); else if (b.dataset.arg === v) b.classList.add('wrong'); else b.classList.add('dim'); });
+  if (c.kind === 'num') { const s = $('#slot'); if (s) { s.textContent = c.ans; s.classList.add(ok ? 'ok' : 'bad'); } }
+  if (c.kind === 'frac') document.querySelectorAll('#fin .fslot').forEach((e, i) => { if (!ok) e.textContent = c.ans[i]; e.classList.add(ok ? 'ok' : 'bad'); });
+  if (c.kind === 'pick' && c.cmp) { const s = $('#slot'); if (s) { s.textContent = c.ans; s.classList.add('ok'); } }
+  if (ok) {
+    sfx('ok'); starBurst($('.fr-card'));
+    if (counts) { if (q.tries === 0) q.ok++; if (fast) q.fast++; }
+    if (q.kind === 'boss') {
+      if (fast) { q.hp--; const m = $('#mon'); m.classList.remove('hit'); void m.offsetWidth; m.classList.add(q.hp <= 0 ? 'dead' : 'hit'); $('#hpbar').style.width = (100 * q.hp / q.max) + '%'; frMsg(pick(['💥 פגיעה!', '⚡ בזק!', '💥 בום!']), 'good'); }
+      else frMsg('נכון! אבל רק תשובה מהירה פוגעת 💨', 'hint');
+    } else frMsg((K.timed && !fast ? 'נכון! בפעם הבאה מהר יותר 💨' : pick(okMsgs())) + note, K.timed && !fast ? 'hint' : 'good');
+    return frLater(frNext, note ? 2000 : 1100);
+  }
+  sfx('bad'); frShake();
+  if (c.visAfter) $('#fr-vis').innerHTML = c.visAfter;
+  if (c.kind === 'shade') { c.sel = range(0, c.ans[0] * c.d / c.ans[1] - 1); $('#fr-vis').innerHTML = frShadeHTML(c); }
+  frMsg(c.full, 'bad'); say(c.full);
+  if (q.kind === 'boss') { q.hearts--; const m = $('#mon'); m.classList.remove('atk'); void m.offsetWidth; m.classList.add('atk'); frHead(K.t, '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts)); }
+  else if (q.n < q.n0 + 4) { const again = frGen(frS(c.sid), q.hist.slice(-6).map(x => x.key)); q.queue.push(again); q.n++; }
+  frLater(frNext, 3200);
+}
+function frShake() { const card = $('.fr-card'); if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); } }
+function frEnd() {
+  const q = FQ, s = q.s, st = s ? frStage(s) : null, D = frData(), nextS = s ? FR_ST[FR_ST.indexOf(s) + 1] : null;
+  let title = '', line = '', extra = '', pass = false;
+  if (q.kind === 'prac') {
+    pass = q.ok >= 8; line = `נכון בניסיון הראשון: <b>${q.ok}</b> מתוך <b>${q.n0}</b>`;
+    if (pass) { const first = !st.prac, opened = nextS && !frUnlocked(nextS); st.prac = true; title = 'עברת את התרגול!';
+      extra = first && opened ? `<div class="reward">🎉 תחנה חדשה נפתחה: ${nextS.name}</div>` : `<div class="reward">⚡ עכשיו ${g('נסי', 'נסה')} את האתגר המהיר ואת הבוס</div>`; }
+    else { title = 'עוד סיבוב קטן'; extra = '<div class="reward">כדי להתקדם צריך 8 תשובות נכונות בניסיון הראשון</div>'; }
+  } else if (q.kind === 'speed') {
+    pass = q.fast >= 9; line = `מהירות ונכונות: <b>${q.fast}</b> מתוך <b>${q.n0}</b>`;
+    if (pass) { st.speed = true; frWin(s); title = '⚡ מהיר כמו ברק!'; } else { title = 'כמעט! עוד קצת מהירות'; extra = '<div class="reward">צריך 9 תשובות מהירות ונכונות</div>'; }
+  } else if (q.kind === 'boss') {
+    pass = q.hp <= 0; line = `פגיעות: <b>${q.max - Math.max(0, q.hp)}</b> מתוך <b>${q.max}</b>`;
+    if (pass) { st.boss = true; frWin(s); title = 'ניצחת את המפלצון!'; } else { title = 'המפלצון ברח הפעם'; extra = '<div class="reward">כל תשובה מהירה פוגעת בו. עוד ניסיון?</div>'; }
+  } else {
+    pass = true; const dl = D.daily; if (dl.last !== today()) { dl.streak = dl.last === yesterday() ? dl.streak + 1 : 1; dl.last = today(); }
+    title = `🔥 רצף של ${dl.streak} ${dl.streak === 1 ? 'יום' : 'ימים'}!`; line = `נכונות: <b>${q.ok}</b>, מתוכן מהירות: <b>${q.fast}</b>`;
+  }
+  if (s && !q.crown0 && frCrown(s)) extra = `<div class="reward crown-new">👑 ${g('את יודעת', 'אתה יודע')} את ${s.name}!</div>` + extra;
+  save(); FR_T.forEach(clearTimeout); FR_T = []; FQ = null;
+  if (pass) { sfx('win'); confetti(); }
+  FJ.view = 'result'; FJ.again = () => frStart(q.kind); frHead('', ''); frMsg('');
+  $('#fr-body').innerHTML = `<div class="result-card"><div class="ani result-buddy">${FR_BEAR()}</div><h2>${title}</h2><p class="rline">${line}</p>${extra}
+    <div class="row"><button class="btn tbtn-c" data-fr="again">🔁 עוד פעם</button><button class="btn ghost" data-fr="back">${s ? 'לתחנה' : 'למסע'}</button></div></div>`;
+  say(title);
+}
+function frAct(a, arg, el) {
+  ac();
+  switch (a) {
+    case 'station': sfx('tap'); return frOpenStation(arg);
+    case 'daily': return frStart('daily');
+    case 'lesson': sfx('tap'); return frOpenLesson();
+    case 'prac': case 'speed': case 'boss': return frStart(a);
+    case 'lnext': sfx('tap'); return frNextStep();
+    case 'lsay': return say(FJ.steps[FJ.step].text, true);
+    case 'lans': return frLessonAnswer(el, arg);
+    case 'ans': return frCheck(arg);
+    case 'shadeok': return frCheck();
+    case 'qsay': return FQ && FQ.cur && say(FQ.cur.say, true);
+    case 'again': return FJ.again && FJ.again();
+    case 'back': return frBack();
+  }
+}
+// slices and fraction boxes are not buttons
+document.addEventListener('click', e => {
+  if ($('#scr-fr').hidden) return;
+  const sl = e.target.closest('[data-slice]'); if (sl) return frSlice(+sl.dataset.slice);
+  const fs = e.target.closest('[data-fs]'); if (fs) return frFocus(+fs.dataset.fs);
+});
+
+/* ==================================================
    Events
    ================================================== */
 document.addEventListener('click', e => {
@@ -2306,10 +2900,11 @@ document.addEventListener('click', e => {
     return renderHome();
   }
   if (el.dataset.kid) return switchKid(el.dataset.kid);
+  if (el.dataset.fr) return frAct(el.dataset.fr, el.dataset.arg, el);
   if (el.dataset.tt) return ttAct(el.dataset.tt, el.dataset.arg, el);
   if (el.dataset.mode) return startMode(el.dataset.mode);
   if (el.dataset.setgrade) { document.querySelectorAll('#setup-grades .gbtn').forEach(b => b.classList.toggle('on', b === el)); sfx('tap'); return; }
-  if (el.dataset.k !== undefined) return TQ && !$('#scr-tt').hidden ? ttKeyPress(el.dataset.k) : typeKey(el.dataset.k);
+  if (el.dataset.k !== undefined) return FQ && !$('#scr-fr').hidden ? frKey(el.dataset.k) : TQ && !$('#scr-tt').hidden ? ttKeyPress(el.dataset.k) : typeKey(el.dataset.k);
   if (el.dataset.opt !== undefined) return answerChoice(el, +el.dataset.opt);
   if (el.dataset.tf !== undefined) return answerTF(el, el.dataset.tf === '1');
   if (el.classList.contains('mcard')) return tapCard(el);
@@ -2322,6 +2917,7 @@ document.addEventListener('click', e => {
   switch (el.id) {
     case 'g-back': return goHome();
     case 'tt-back': sfx('tap'); return ttBack();
+    case 'fr-back': sfx('tap'); return frBack();
     case 'go-heroes': return renderHeroes();
     case 'go-parent': return openParent();
     case 'go-players': sfx('tap'); return renderPlayers();
@@ -2346,7 +2942,7 @@ document.addEventListener('click', e => {
 });
 function kidBuddy(k) { const id = k.heroes && k.heroes.buddy; return id && charById(id) ? charSVG(charById(id), k.heroes.skin[id] || 'base') : '🙂'; }
 function renderPlayers() {
-  ttStop(); if (R && R.timer) clearInterval(R.timer); R = null;
+  ttStop(); frStop(); if (R && R.timer) clearInterval(R.timer); R = null;
   $('#players').innerHTML = kids().map(k => `<button class="player${k.id === P.id ? ' on' : ''}" data-kid="${k.id}"><span class="buddy">${kidBuddy(k)}</span><span><b>${esc(k.name)}</b><small>${gradeLabel(k.settings.grade)} · ⭐ ${k.stars}</small></span></button>`).join('')
     + `<button class="player" id="pl-new"><span class="buddy">➕</span><span><b>שחקן חדש</b><small>ילד או ילדה נוספים</small></span></button>`;
   show('scr-players');
@@ -2360,7 +2956,7 @@ function newKid() {
 }
 function switchKid(id) { if (!S.kids[id]) return; P = S.kids[id]; S.cur = id; save(); sfx('tap'); goHome(); }
 function goHome() {
-  ttStop();
+  ttStop(); frStop();
   if (R && R.timer) clearInterval(R.timer);
   R = null;
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -2369,6 +2965,13 @@ function goHome() {
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') {
     if (e.key === 'Enter' && e.target.id === 'gate-in') tryGate();
+    return;
+  }
+  if (FQ && FQ.cur && !$('#scr-fr').hidden) {
+    if (/^[0-9]$/.test(e.key)) frKey(e.key);
+    else if (e.key === 'Backspace') frKey('del');
+    else if (e.key === 'Enter') frKey('ok');
+    else if (e.key === '/' && FQ.cur.kind === 'frac') frKey('ok');
     return;
   }
   if (TQ && TQ.ans !== undefined && !$('#scr-tt').hidden) {
