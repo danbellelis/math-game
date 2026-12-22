@@ -61,6 +61,11 @@
 
   /* ---------- top bar ---------- */
   .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 12px; }
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+  .player { border: none; background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 5px 0 var(--line); display: flex; align-items: center; gap: 12px; text-align: right; font: inherit; color: inherit; cursor: pointer; }
+  .player.on { outline: 4px solid var(--blue, #3fa7ff); }
+  .player .buddy { width: 64px; height: 64px; flex: none; display: grid; place-items: center; font-size: 40px; }
+  .player b { display: block; font-size: 20px; } .player small { color: var(--muted); font-weight: 700; }
   .icon-btn { width: 46px; height: 46px; border-radius: 15px; border: none; background: #fff; box-shadow: 0 4px 0 var(--line);
     font-size: 21px; display: grid; place-items: center; flex: none; }
   .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
@@ -452,7 +457,15 @@
         <button class="btn" data-gender="m">👦 אני בן</button>
       </div>
       <div class="feedback bad" id="setup-msg"></div>
+      <button class="btn ghost small" id="setup-cancel" style="margin-top:12px" hidden>ביטול</button>
     </div>
+  </section>
+
+  <!-- ========== PLAYERS ========== -->
+  <section class="screen" id="scr-players" hidden>
+    <div class="top"><button class="icon-btn" id="pl-back" aria-label="חזרה">→</button><span></span></div>
+    <h2 style="text-align:center;margin:6px 0 16px">מי משחק עכשיו?</h2>
+    <div class="players" id="players"></div>
   </section>
 
   <!-- ========== HOME ========== -->
@@ -463,7 +476,8 @@
         <span class="chip" id="c-streak">🔥 0</span>
         <span class="chip" id="c-grade"></span>
       </div>
-      <div class="chips">
+      <div class="chips" style="flex-wrap:nowrap">
+        <button class="icon-btn" id="go-players" aria-label="החלפת שחקן">👥</button>
         <button class="icon-btn" id="tog-sound" aria-label="צלילים">🔊</button>
         <button class="icon-btn" id="go-parent" aria-label="אזור הורים">👪</button>
       </div>
@@ -596,12 +610,26 @@ function applyGrade(n) {
   TOPICS.forEach(t => s[t] = false);
   Object.assign(s, { tables: ALL_TABLES.slice() }, GRADES[n], { grade: n });
 }
-let P = load();
-function load() {
+/* Several players on one device: S = { cur, kids: { id: player } }. The old single-player save (KEY) is moved in once and left as a backup. */
+const KEY_KIDS = 'tair-math-kids';
+let S = loadS(), P = S.kids[S.cur] || DEF();
+function loadS() {
+  try {
+    const raw = localStorage.getItem(KEY_KIDS);
+    if (raw) { const s = JSON.parse(raw); Object.keys(s.kids || {}).forEach(id => s.kids[id] = fixP(s.kids[id])); if (s.kids && s.kids[s.cur]) return s; }
+  } catch (e) {}
+  const s = { cur: '', kids: {} };
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const d = JSON.parse(raw), def = DEF();
+    if (raw) { const p = fixP(JSON.parse(raw)); if (p.name) { p.id = 'k' + Date.now(); s.kids[p.id] = p; s.cur = p.id; localStorage.setItem(KEY_KIDS, JSON.stringify(s)); } }
+  } catch (e) {}
+  return s;
+}
+const kids = () => Object.values(S.kids);
+function fixP(d) {
+  {
+    {
+      const def = DEF();
       const out = Object.assign(def, d, {
         settings: Object.assign(def.settings, d.settings || {}),
         streak: Object.assign(def.streak, d.streak || {}),
@@ -612,10 +640,12 @@ function load() {
       if (!d.settings || d.settings.grade === undefined) { out.settings.grade = 3; out.settings.range = (d.settings && d.settings.range) || 100; }
       return out;
     }
-  } catch (e) {}
-  return DEF();
+  }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+function save() {
+  if (P.id && P.name) { S.kids[P.id] = P; S.cur = P.id; }
+  try { localStorage.setItem(KEY_KIDS, JSON.stringify(S)); } catch (e) {}
+}
 
 /* ==================================================
    Utils
@@ -1582,7 +1612,7 @@ function renderParent() {
       <div class="set-row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-voice" ${s.voice ? 'checked' : ''}>הקראה בקול של הודעות</label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-sound" ${s.sound ? 'checked' : ''}>צלילים</label></div>
       <div class="set-row">קול עברי במכשיר<span class="muted">${heVoice ? 'נמצא, ההקראה תהיה בעברית' : voicesKnown ? 'לא נמצא. המשחק לא יקריא עד שיותקן קול עברי' : 'ייבחר אוטומטית'}</span></div>
-      <div class="set-row"><span class="muted" style="font-size:14px">ההתקדמות נשמרת במכשיר הזה בלבד.</span><button class="btn danger small" id="s-reset">איפוס כל ההתקדמות</button></div>
+      <div class="set-row"><span class="muted" style="font-size:14px">ההתקדמות של ${esc(P.name)} נשמרת במכשיר הזה בלבד. כדי לראות ילד אחר, החליפו שחקן במסך הבית (👥).</span><button class="btn danger small" id="s-reset">איפוס ההתקדמות של ${esc(P.name)}</button>${kids().length > 1 ? `<button class="btn danger small" id="s-delete">מחיקת השחקן ${esc(P.name)}</button>` : ''}</div>
     </div>`;
   $('#parent-body').hidden = false;
 }
@@ -2271,9 +2301,11 @@ document.addEventListener('click', e => {
     const gb = $('#setup-grades .gbtn.on');
     if (!gb) { $('#setup-msg').textContent = 'בחרו כיתה'; return; }
     applyGrade(+gb.dataset.setgrade);
+    if (!P.id) P.id = 'k' + Date.now();
     P.name = nm; P.gender = el.dataset.gender; giveStarter(); save(); ac(); sfx('win'); confetti();
     return renderHome();
   }
+  if (el.dataset.kid) return switchKid(el.dataset.kid);
   if (el.dataset.tt) return ttAct(el.dataset.tt, el.dataset.arg, el);
   if (el.dataset.mode) return startMode(el.dataset.mode);
   if (el.dataset.setgrade) { document.querySelectorAll('#setup-grades .gbtn').forEach(b => b.classList.toggle('on', b === el)); sfx('tap'); return; }
@@ -2292,17 +2324,41 @@ document.addEventListener('click', e => {
     case 'tt-back': sfx('tap'); return ttBack();
     case 'go-heroes': return renderHeroes();
     case 'go-parent': return openParent();
+    case 'go-players': sfx('tap'); return renderPlayers();
+    case 'pl-back': return goHome();
+    case 'pl-new': sfx('tap'); return newKid();
+    case 'setup-cancel': P = S.kids[S.cur] || P; return renderPlayers();
+    case 's-delete':
+      if (kids().length > 1 && confirm(`למחוק את השחקן ${P.name} וכל ההתקדמות שלו? אי אפשר לבטל.`)) {
+        delete S.kids[P.id]; P = kids()[0]; S.cur = P.id; save(); toast('השחקן נמחק'); return renderPlayers();
+      }
+      return;
     case 'gate-go': return tryGate();
     case 'boxBtn': return openBox();
     case 'revOk': $('#reveal').classList.remove('show'); sfx('tap'); return renderHeroes();
     case 'tog-sound': P.settings.sound = !P.settings.sound; save(); el.textContent = P.settings.sound ? '🔊' : '🔇'; return;
     case 's-reset':
       if (confirm('למחוק את כל הכוכבים, הגיבורים והסטטיסטיקה? אי אפשר לבטל.')) {
-        const keep = { name: P.name, gender: P.gender, settings: P.settings };
+        const keep = { id: P.id, name: P.name, gender: P.gender, settings: P.settings };
         P = Object.assign(DEF(), keep); giveStarter(); save(); renderParent(); toast('ההתקדמות אופסה');
       }
   }
 });
+function kidBuddy(k) { const id = k.heroes && k.heroes.buddy; return id && charById(id) ? charSVG(charById(id), k.heroes.skin[id] || 'base') : '🙂'; }
+function renderPlayers() {
+  ttStop(); if (R && R.timer) clearInterval(R.timer); R = null;
+  $('#players').innerHTML = kids().map(k => `<button class="player${k.id === P.id ? ' on' : ''}" data-kid="${k.id}"><span class="buddy">${kidBuddy(k)}</span><span><b>${esc(k.name)}</b><small>${gradeLabel(k.settings.grade)} · ⭐ ${k.stars}</small></span></button>`).join('')
+    + `<button class="player" id="pl-new"><span class="buddy">➕</span><span><b>שחקן חדש</b><small>ילד או ילדה נוספים</small></span></button>`;
+  show('scr-players');
+}
+function newKid() {
+  P = DEF(); P.id = 'k' + Date.now();
+  $('#setup-name').value = ''; $('#setup-msg').textContent = '';
+  document.querySelectorAll('#setup-grades .gbtn').forEach(b => b.classList.remove('on'));
+  $('#setup-cancel').hidden = !kids().length;
+  show('scr-setup'); $('#setup-name').focus();
+}
+function switchKid(id) { if (!S.kids[id]) return; P = S.kids[id]; S.cur = id; save(); sfx('tap'); goHome(); }
 function goHome() {
   ttStop();
   if (R && R.timer) clearInterval(R.timer);
@@ -2336,7 +2392,7 @@ paintBackground();
 $('#setup-b1').innerHTML = charSVG(charById('mika'));
 $('#setup-b2').innerHTML = charSVG(charById('barki'));
 $('#setup-grades').innerHTML = range(1, 6).map(n => `<button class="gbtn" data-setgrade="${n}">${GRADE_HE[n]}'</button>`).join('');
-if (P.gender && P.name) renderHome(); else show('scr-setup');
+if (P.gender && P.name) { if (kids().length > 1) renderPlayers(); else renderHome(); } else { if (!P.id) P.id = 'k' + Date.now(); show('scr-setup'); }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
