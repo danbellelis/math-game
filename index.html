@@ -477,6 +477,31 @@
   .fr-eq.rtl { direction: rtl; }
   .fr-rem { font-size: 22px; font-weight: 800; color: var(--tcd); }
 
+  /* ---------- kindergarten games ---------- */
+  .gan-card { padding-top: 58px; }
+  .gan-q { font-size: clamp(24px, 6.5vw, 30px); font-weight: 800; margin-bottom: 10px; }
+  .gan-hl { color: var(--mcd, var(--primary-d)); }
+  .gan-ear { font-size: 64px; line-height: 1; margin-bottom: 4px; }
+  .gan-grp { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 320px; margin: 0 auto; font-size: 46px; line-height: 1.1; direction: ltr; }
+  .gan-grp.many { font-size: 38px; max-width: 290px; }
+  .gan-grp span { display: inline-block; animation: popin .35s both; }
+  .gan-grp span.gone { opacity: .3; position: relative; }
+  .gan-grp span.gone::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--red); font-size: .8em; font-weight: 800; }
+  .gan-eq { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; flex-wrap: wrap; font-size: 44px; font-weight: 800; }
+  .gan-eq.small { font-size: 36px; margin-top: 10px; }
+  .gan-eq .gan-grp { font-size: 30px; max-width: 120px; gap: 3px; }
+  .gan-side { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .gan-side b { font-size: 34px; color: var(--mcd, var(--ink)); }
+  .gan-eq .op { color: var(--muted); }
+  .gan-seq { display: flex; justify-content: center; gap: 10px; direction: ltr; }
+  .gan-step { display: flex; flex-direction: column; align-items: center; font-size: 26px; background: var(--bg2, #f7f2ea); border-radius: 18px; padding: 8px 12px; min-width: 70px; }
+  .gan-step b { font-size: 46px; line-height: 1.1; }
+  .gan-step .slot { font-size: 46px; }
+  .gan-two { grid-template-columns: 1fr 1fr; }
+  .gan-opt { min-height: 150px; padding: 10px 6px; }
+  .gan-opt .gan-grp { font-size: 28px; gap: 3px; max-width: 150px; }
+  .tile.gan-tile .ti { font-size: 44px; }
+
   @media (max-width: 380px) { .key { height: 58px; } .tile { min-height: 118px; } .opt { min-height: 74px; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -494,7 +519,7 @@
       <h2>ברוכים הבאים למשחק החשבון!</h2>
       <p class="rline" style="margin-bottom:12px">מה השם שלך?</p>
       <input id="setup-name" class="name-in" type="text" maxlength="20" autocomplete="off" aria-label="השם שלך">
-      <p class="rline" style="margin:18px 0 8px">באיזו כיתה?</p>
+      <p class="rline" style="margin:18px 0 8px">באיזו כיתה, או גן?</p>
       <div class="grade-row" id="setup-grades"></div>
       <p class="rline" style="margin:18px 0 4px">מי משחק?</p>
       <div class="row">
@@ -644,7 +669,7 @@ const DEF = () => ({
   name: '', gender: '', stars: 0, xp: 0, freeBoxes: 0,
   heroes: { owned: {}, skin: {}, buddy: '' },
   streak: { last: '', count: 0 }, stats: {}, days: {}, best: {}, tt: { f: {}, st: {}, daily: { last: '', streak: 0 } },
-  settings: { grade: 0, add: true, sub: true, mul: true, div: true, big: false, frac: false, dec: false, pct: false,
+  settings: { grade: 3, add: true, sub: true, mul: true, div: true, big: false, frac: false, dec: false, pct: false,
               range: 1000, tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], perRound: 10, ttTime: 3, voice: true, sound: true }
 });
 /* Grade presets (roughly the Israeli curriculum). Picking a grade overwrites the topics; parents can still fine-tune them. */
@@ -652,6 +677,7 @@ const TOPICS = ['add', 'sub', 'mul', 'div', 'big', 'frac', 'dec', 'pct'];
 const TOPIC_NAME = { add: 'חיבור', sub: 'חיסור', mul: 'לוח הכפל', div: 'חילוק (לוח הכפל)', big: 'כפל וחילוק במספרים גדולים', frac: 'שבר מכמות', dec: 'מספרים עשרוניים', pct: 'אחוזים' };
 const ALL_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 const GRADES = {
+  0: { add: true, sub: true, range: 10 },
   1: { add: true, sub: true, range: 20 },
   2: { add: true, sub: true, mul: true, range: 100, tables: [2, 3, 4, 5, 10] },
   3: { add: true, sub: true, mul: true, div: true, range: 1000 },
@@ -659,8 +685,8 @@ const GRADES = {
   5: { add: true, sub: true, mul: true, div: true, big: true, frac: true, dec: true, range: 100000 },
   6: { add: true, sub: true, mul: true, div: true, big: true, frac: true, dec: true, pct: true, range: 1000000 }
 };
-const GRADE_HE = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו'];
-const gradeLabel = n => `כיתה ${GRADE_HE[n] || ''}'`;
+const GRADE_HE = ['גן', 'א', 'ב', 'ג', 'ד', 'ה', 'ו'];
+const gradeLabel = n => n === 0 ? 'גן חובה' : `כיתה ${GRADE_HE[n] || ''}'`;
 function applyGrade(n) {
   const s = P.settings;
   TOPICS.forEach(t => s[t] = false);
@@ -994,7 +1020,7 @@ const opOf = k => k.replace(/\d+/, '');
 const tables = () => (P.settings.tables && P.settings.tables.length ? P.settings.tables : ALL_TABLES);
 const SKILLS = { big: ['mx', 'mm', 'dd'], frac: ['fr'], dec: ['da', 'ds'], pct: ['pc'] };
 const skillsOf = op => (op === 'add' || op === 'sub') ? [op] : (op === 'mul' || op === 'div') ? tables().map(t => op + t) : SKILLS[op];
-const gradeNow = () => P.settings.grade || 3;
+const gradeNow = () => P.settings.grade ?? 3;
 const round2 = x => Math.round(x * 100) / 100;
 const fmt = v => Number.isInteger(v) ? (Math.abs(v) >= 10000 ? v.toLocaleString('en-US') : String(v)) : String(round2(v));
 const gcd = (x, y) => y ? gcd(y, x % y) : x;
@@ -1138,6 +1164,12 @@ const greetSub = () => pick(['מה נשחק היום?', g('מוכנה לאתגר
    ================================================== */
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); window.scrollTo(0, 0); }
 const MODES = {
+  gcount:  { t: 'כמה יש?',        e: '🐥', sym: '5', cls: 't-yellow dark', c: ['--yellow', '--yellow-d'], d: 'סופרים ובוחרים', gan: true },
+  gnum:    { t: 'איזה מספר?',     e: '🔢', sym: '7', cls: 't-blue',   c: ['--blue', '--blue-d'],     d: 'שומעים ומוצאים', gan: true },
+  gmore:   { t: 'איפה יותר?',     e: '⚖️', sym: '>', cls: 't-teal',   c: ['--teal', '--teal-d'],     d: 'יותר או פחות', gan: true },
+  gnext:   { t: 'מה בא אחרי?',    e: '🐾', sym: '123', cls: 't-purple', c: ['--primary', '--primary-d'], d: 'הסדר של המספרים', gan: true },
+  gadd:    { t: 'חיבור בציורים',  e: '🍎', sym: '+', cls: 't-green',  c: ['--green', '--green-d'],   d: 'כמה ביחד?', gan: true },
+  gsub:    { t: 'חיסור בציורים',  e: '🎈', sym: '−', cls: 't-pink',   c: ['--pink', '--pink-d'],     d: 'כמה נשארו?', gan: true },
   quiz:    { t: 'מבחן אמריקאי', e: '🎯', sym: '?', cls: 't-blue',   c: ['--blue', '--blue-d'],     d: () => g('בחרי תשובה', 'בחר תשובה') },
   pad:     { t: () => g('מחשבון אלופות', 'מחשבון אלופים'), e: '🔢', sym: '123', cls: 't-purple', c: ['--primary', '--primary-d'], d: () => g('הקלידי תשובה', 'הקלד תשובה') },
   match:   { t: 'התאמת זוגות',  e: '🃏', sym: '=',  cls: 't-pink',   c: ['--pink', '--pink-d'],     d: 'מוצאים זוגות' },
@@ -1159,7 +1191,8 @@ function renderHome() {
   $('#lvl-name').textContent = `רמה ${L} · ${levelName(L)}`;
   $('#lvl-next').textContent = `עוד ${hi - P.xp} ⭐ לרמה הבאה ולתיבה חינם`;
   $('#lvl-bar').style.width = Math.round(100 * (P.xp - lo) / (hi - lo)) + '%';
-  $('#tiles').innerHTML = Object.entries(MODES).filter(([k, m]) => k !== 'race' && !(m.minGrade && gradeNow() < m.minGrade)).map(([k, m]) =>
+  $('[data-mode="race"]').hidden = gradeNow() === 0;
+  $('#tiles').innerHTML = Object.entries(MODES).filter(([k, m]) => k !== 'race' && (m.gan ? gradeNow() === 0 : gradeNow() > 0 && !(m.minGrade && gradeNow() < m.minGrade))).map(([k, m]) =>
     `<button class="tile ${m.cls}" data-mode="${k}" data-sym="${m.sym}"><span class="ti">${m.e}</span><b>${V(m.t)}</b><small>${V(m.d)}</small></button>`).join('');
   $('#race-sub').innerHTML = `60 שניות, כמה ${g('תספיקי', 'תספיק')}?` + (P.best.race ? ` <span class="badge">🏆 שיא: ${P.best.race}</span>` : '');
   $('#heroes-mini').innerHTML = buddySVG();
@@ -1183,7 +1216,7 @@ function startMode(mode, table) {
   if (mode === 'fracj') return openFJ();
   ac();
   if (R && R.timer) clearInterval(R.timer);
-  R = { mode, idx: 0, total: P.settings.perRound, correct: 0, answered: 0, stars: 0, t0: Date.now(), combo: 0, bestCombo: 0,
+  R = { mode, idx: 0, total: MODES[mode].gan ? 8 : P.settings.perRound, correct: 0, answered: 0, stars: 0, t0: Date.now(), combo: 0, bestCombo: 0,
         seen: new Set(), levelUp: 0, locked: false, timer: null, input: '' };
   const scr = $('#scr-game'), c = MODES[mode].c;
   scr.style.setProperty('--mc', `var(${c[0]})`); scr.style.setProperty('--mcd', `var(${c[1]})`);
@@ -1328,9 +1361,9 @@ function answerChoice(btn, val) {
   const p = R.p, ok = val === p.ans, slot = $('#slot');
   document.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (+b.dataset.opt === p.ans) b.classList.add('correct'); else if (b !== btn) b.classList.add('dim'); });
   record(p.skill, ok); R.answered++;
-  slot.textContent = fmt(p.ans); slot.classList.add('ok');
+  if (slot) { slot.textContent = fmt(p.ans); slot.classList.add('ok'); }
   if (ok) { R.correct++; celebrate(btn); }
-  else { btn.classList.add('wrong'); oops(`לא נורא. התשובה: <span class="ltr">${fmt(p.ans)}</span>`, 'התשובה היא ' + fmt(p.ans)); }
+  else { btn.classList.add('wrong'); if (p.oops) oops(p.oops, p.oops); else oops(`לא נורא. התשובה: <span class="ltr">${fmt(p.ans)}</span>`, 'התשובה היא ' + fmt(p.ans)); }
   if (R.mode === 'race') { later(raceNext, ok ? 450 : 1300); return; }
   later(nextQ, ok ? 1000 : 2000);
 }
@@ -1623,6 +1656,7 @@ function tryGate() {
   else { $('#gate-msg').textContent = 'לא נכון, נסו שוב'; $('#gate-msg').className = 'feedback bad'; }
 }
 const skillName = k => { const op = opOf(k), t = k.replace(/\D/g, ''); return { add: 'חיבור', sub: 'חיסור', mul: `לוח הכפל של ${t}`, div: `חילוק ב-${t}`,
+  gcount: 'ספירה (גן)', gnum: 'זיהוי מספרים (גן)', gmore: 'יותר ופחות (גן)', gnext: 'סדר המספרים (גן)', gadd: 'חיבור בציורים (גן)', gsub: 'חיסור בציורים (גן)',
   mx: 'כפל בעשרות ובמאות', mm: 'כפל במספרים גדולים', dd: 'חילוק ארוך', fr: 'שבר מכמות', da: 'חיבור עשרוניים', ds: 'חיסור עשרוניים', pc: 'אחוזים' }[op] || k; };
 const cls = a => a === null ? '' : a >= .8 ? 'hi' : a >= .6 ? 'mid' : 'lo';
 function accOf(keys) { let n = 0, ok = 0; keys.forEach(k => { const s = P.stats[k]; if (s) { n += s.n; ok += s.ok; } }); return { n, ok, a: n ? ok / n : null }; }
@@ -1660,7 +1694,7 @@ function renderParent() {
     <div class="panel"><h3>הגדרות</h3>
       <div class="set-row">שם<input type="text" id="s-name" value="${esc(P.name)}" maxlength="20"></div>
       <div class="set-row">פנייה במשחק<select id="s-gender"><option value="f" ${P.gender !== 'm' ? 'selected' : ''}>בת (לשון נקבה)</option><option value="m" ${P.gender === 'm' ? 'selected' : ''}>בן (לשון זכר)</option></select></div>
-      <div class="set-row">כיתה<select id="s-grade">${range(1, 6).map(n => `<option value="${n}" ${s.grade === n ? 'selected' : ''}>${GRADE_HE[n]}'</option>`).join('')}</select></div>
+      <div class="set-row">כיתה<select id="s-grade">${range(0, 6).map(n => `<option value="${n}" ${s.grade === n ? 'selected' : ''}>${n ? GRADE_HE[n] + "'" : 'גן חובה'}</option>`).join('')}</select></div>
       <div class="muted" style="font-size:14px;margin:-4px 0 8px">בחירת כיתה מגדירה מחדש את הנושאים והטווח שלמטה. אחרי זה אפשר לשנות אותם ידנית.</div>
       <div class="set-row">נושאים בתרגול<div class="checks">${ops.map(o => `<label><input type="checkbox" data-op="${o}" ${s[o] ? 'checked' : ''}>${opName[o]}</label>`).join('')}</div></div>
       <div class="set-row">טווח חיבור וחיסור<select id="s-range">${[20, 100, 1000, 10000, 100000, 1000000].map(v => `<option value="${v}" ${s.range === v ? 'selected' : ''}>עד ${v.toLocaleString('en-US')}</option>`).join('')}</select></div>
@@ -2885,6 +2919,59 @@ document.addEventListener('click', e => {
 });
 
 /* ==================================================
+   Kindergarten (גן חובה, grade 0): six picture games for ages 5-6, read aloud, on the normal round engine (stars, levels, heroes).
+   ================================================== */
+const GAN_OBJ = [['🍎', 'תפוחים'], ['⭐', 'כוכבים'], ['🐟', 'דגים'], ['🎈', 'בלונים'], ['🍓', 'תותים'], ['🚗', 'מכוניות'], ['🐥', 'אפרוחים'], ['🌸', 'פרחים'], ['⚽', 'כדורים'], ['🧁', 'עוגיות']];
+const ganGroup = (n, e, gone = 0) => `<div class="gan-grp${n > 6 ? ' many' : ''}">${Array.from({ length: n }, (_, i) => `<span class="${i >= n - gone ? 'gone' : ''}" style="animation-delay:${i * .07}s">${e}</span>`).join('')}</div>`;
+function ganOpts(ans, lo, hi, k = 3) { const s = new Set([ans]); let t = 0; while (s.size < k && t++ < 50) { const d = ans + pick([-2, -1, 1, 2, 3]); if (d >= lo && d <= hi) s.add(d); } return shuffle([...s]); }
+// pick something not asked yet in this round
+function ganFresh(make) { let p, t = 0; do { p = make(); } while (R.seen.has(p.text) && ++t < 30); R.seen.add(p.text); return p; }
+const ganCard = inner => `<div class="prompt-card pop gan-card">${cardTop()}${inner}</div>`;
+const ganHidden = '<span id="slot" hidden></span>';
+function ganShow(p, body, opts) { R.p = p; R.say = p.say; $('#g-body').innerHTML = ganCard(body) + opts; say(p.say); }
+Object.assign(RENDER, {
+  gcount() {
+    const p = ganFresh(() => { const n = rnd(1, 10), [e, w] = pick(GAN_OBJ); return { ans: n, e, w, skill: 'gcount', text: 'c' + n + e, say: `כמה ${w} יש?` }; });
+    ganShow(p, `<div class="gan-q">כמה ${p.w} יש?</div>${ganGroup(p.ans, p.e)}${ganHidden}`, optionsHTML(ganOpts(p.ans, 1, 10)));
+  },
+  gnum() {
+    const p = ganFresh(() => { const n = rnd(0, 10); return { ans: n, skill: 'gnum', text: 'n' + n, say: `איפה המספר ${n}?` }; });
+    ganShow(p, `<div class="gan-ear">👂</div><div class="gan-q">איפה המספר?</div>${ganHidden}`, optionsHTML(ganOpts(p.ans, 0, 10, 4)));
+  },
+  gmore() {
+    const p = ganFresh(() => {
+      let a = rnd(1, 8), b = rnd(1, 8); while (Math.abs(b - a) < 2) b = rnd(1, 8);
+      const more = Math.random() < .6, [e, w] = pick(GAN_OBJ);
+      return { a, b, ans: more ? Math.max(a, b) : Math.min(a, b), more, e, w, skill: 'gmore', text: `m${a}${b}${more}`, say: `איפה יש ${more ? 'יותר' : 'פחות'} ${w}?`, oops: `כאן יש ${more ? 'יותר' : 'פחות'}` };
+    });
+    ganShow(p, `<div class="gan-q">איפה יש <b class="gan-hl">${p.more ? 'יותר' : 'פחות'}</b>?</div>${ganHidden}`,
+      `<div class="options gan-two">${[p.a, p.b].map((c, i) => `<button class="opt o${i} gan-opt" data-opt="${c}">${ganGroup(c, p.e)}</button>`).join('')}</div>`);
+  },
+  gnext() {
+    const p = ganFresh(() => {
+      const top = P.stats.gnext && P.stats.gnext.n > 15 && Math.random() < .4 ? 20 : 10, s = rnd(1, top - 2), after = Math.random() < .7;
+      return { s, after, ans: after ? s + 2 : s, skill: 'gnext', text: `x${s}${after}`, say: after ? `${s}, ${s + 1}, ומה בא אחרי?` : `מה בא לפני ${s + 1}?`, top };
+    });
+    const seq = p.after ? [p.s, p.s + 1, SLOT] : [SLOT, p.s + 1, p.s + 2];
+    ganShow(p, `<div class="gan-q">${p.after ? 'מה בא אחרי?' : 'מה בא לפני?'}</div><div class="gan-seq">${seq.map(x => `<span class="gan-step">🐾${typeof x === 'number' ? `<b>${x}</b>` : x}</span>`).join('')}</div>`,
+      optionsHTML(ganOpts(p.ans, 0, p.top)));
+  },
+  gadd() {
+    const p = ganFresh(() => { const a = rnd(1, 6), b = rnd(1, Math.min(5, 10 - a)), [e, w] = pick(GAN_OBJ); return { a, b, ans: a + b, e, w, skill: 'gadd', text: `a${a}+${b}`, say: `${a} ${w} ועוד ${b} ${w}. כמה ביחד?` }; });
+    ganShow(p, `<div class="gan-eq"><div class="gan-side">${ganGroup(p.a, p.e)}<b>${p.a}</b></div><span class="op">+</span><div class="gan-side">${ganGroup(p.b, p.e)}<b>${p.b}</b></div><span class="op">=</span>${SLOT}</div>`,
+      optionsHTML(ganOpts(p.ans, 1, 10)));
+  },
+  gsub() {
+    const p = ganFresh(() => {
+      const a = rnd(2, 10), b = rnd(1, Math.min(5, a - 1)), [e, w, v] = pick([['🎈', 'בלונים', 'עפו'], ['🐦', 'ציפורים', 'עפו'], ['🍎', 'תפוחים', 'נאכלו'], ['🧁', 'עוגיות', 'נאכלו'], ['🐟', 'דגים', 'שחו משם']]);
+      return { a, b, ans: a - b, e, w, skill: 'gsub', text: `s${a}-${b}`, say: `היו ${a} ${w}. ${b} ${v}. כמה נשארו?` };
+    });
+    ganShow(p, `<div class="gan-q">כמה נשארו?</div>${ganGroup(p.a, p.e, p.b)}<div class="gan-eq small"><b>${p.a}</b><span class="op">−</span><b>${p.b}</b><span class="op">=</span>${SLOT}</div>`,
+      optionsHTML(ganOpts(p.ans, 0, 9)));
+  }
+});
+
+/* ==================================================
    Events
    ================================================== */
 document.addEventListener('click', e => {
@@ -2994,7 +3081,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { try
 paintBackground();
 $('#setup-b1').innerHTML = charSVG(charById('mika'));
 $('#setup-b2').innerHTML = charSVG(charById('barki'));
-$('#setup-grades').innerHTML = range(1, 6).map(n => `<button class="gbtn" data-setgrade="${n}">${GRADE_HE[n]}'</button>`).join('');
+$('#setup-grades').innerHTML = range(0, 6).map(n => `<button class="gbtn" data-setgrade="${n}">${n ? GRADE_HE[n] + "'" : 'גן'}</button>`).join('');
 if (P.gender && P.name) { if (kids().length > 1) renderPlayers(); else renderHome(); } else { if (!P.id) P.id = 'k' + Date.now(); show('scr-setup'); }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
