@@ -3405,7 +3405,16 @@ $('#setup-b2').innerHTML = charSVG(charById('barki'));
 $('#setup-grades').innerHTML = range(0, 6).map(n => `<button class="gbtn" data-setgrade="${n}">${n ? GRADE_HE[n] + "'" : 'גן'}</button>`).join('');
 if (P.gender && P.name) { if (kids().length > 1) renderPlayers(); else renderHome(); } else { if (!P.id) P.id = 'k' + Date.now(); show('scr-setup'); }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    // An installed app is resumed, not reloaded: look for a new version each time it comes back.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {}));
+  // A new version took over: reload, but only on the opening screen, never in the middle of a game.
+  let updHad = !!navigator.serviceWorker.controller, updReady = false;
+  const updSafe = () => !document.getElementById('scr-home').hidden || !document.getElementById('scr-players').hidden;
+  const updTry = () => { if (updReady && !document.hidden && updSafe()) { updReady = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updHad) { updReady = true; updTry(); } updHad = true; });
+  setInterval(updTry, 1500);
 }
 </script>
 </body>
